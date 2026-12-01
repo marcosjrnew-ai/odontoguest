@@ -304,6 +304,34 @@ label{font-size:11.5px;font-weight:700;color:var(--t3);display:block;margin-bott
 .tooth:hover{background:rgba(15,58,107,.07)}
 .tooth-num{font-size:8px;font-weight:800;color:#0f3a6b;font-variant-numeric:tabular-nums}
 .tooth-svg{width:22px;height:33px}
+/* Grade com fotos do 3D (O28, 01/12/2026): imagem + mancha mascarada pelo formato do dente */
+.tp-prof,.tp-occ{position:relative;flex-shrink:0}
+.tp-prof{width:22px;height:38px}.tp-occ{width:22px;height:22px}
+.tp-prof img,.tp-occ img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block}
+.tp-mask{position:absolute;inset:0;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;mix-blend-mode:multiply;pointer-events:none}
+.tp-mask svg,.tp-over{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tp-over{pointer-events:none}.tp-over polygon[onclick]{pointer-events:auto}
+.mirror{transform:scaleX(-1)}
+.tp-gone img{opacity:.25;filter:grayscale(1)}
+.tp-implant img{opacity:.9}
+.tp-big-prof{width:70px;height:120px}.tp-big-occ{width:120px;height:120px}
+.t3d-view{position:relative;height:270px;border-radius:14px;background:radial-gradient(circle at 50% 40%,#fff,#e3edf8);border:1px solid #d3e1f1;overflow:hidden;touch-action:none}
+.t3d-msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;font-size:12px;color:#6a85a6}
+.tb-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.tb-btn{display:flex;align-items:center;gap:6px;border:1.5px solid #d5e0ec;background:#fff;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:700;color:#334155;cursor:pointer;font-family:inherit}
+.tb-btn i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.tb-btn.on{border-color:#0f3a6b;background:#eef4fb;box-shadow:0 0 0 2px rgba(15,58,107,.15)}
+.ts-row{display:flex;gap:4px;margin-bottom:10px}
+.ts-btn{flex:1;border:1.5px solid #d5e0ec;background:#fff;border-radius:8px;padding:6px;font-size:11.5px;font-weight:700;cursor:pointer;color:#334155;font-family:inherit}
+.ts-btn.on{background:#0f3a6b;color:#fff;border-color:#0f3a6b}.ts-btn:disabled{opacity:.4;cursor:default}
+.tsurf{display:flex;align-items:center;gap:8px;width:100%;padding:9px 12px;border-radius:9px;border:1.5px solid #d5e0ec;background:#fff;color:#1e293b;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;text-align:left}
+.tsurf.changed{border-style:dashed}
+.tsurf-sw{width:14px;height:14px;border-radius:4px;flex-shrink:0}
+.tooth-savebar{position:sticky;bottom:0;background:#fff;border-top:1px solid #e2e8f0;padding:10px 0 12px;margin-top:6px}
+.tooth-draft{font-size:11.5px;color:#475569;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;padding:7px 9px;margin-bottom:8px;max-height:90px;overflow-y:auto}
+.tooth-draft.dirty{background:#fffbeb;border-color:#f59e0b;color:#78350f}
+.tooth-save-btn{flex:1;padding:10px;border-radius:10px;border:none;background:#16a34a;color:#fff;font-weight:800;cursor:pointer;font-size:13px;font-family:inherit}
+.tooth-save-btn:disabled{background:#cbd5e1;cursor:default}
 .tooth-occ{width:22px;height:22px}
 /* Hover de face (modal): traço engrossa sempre; preenchimento azul translúcido só em face ainda
    sem marcação — uma já marcada mantém sua cor visível. */
@@ -331,6 +359,7 @@ label{font-size:11.5px;font-weight:700;color:var(--t3);display:block;margin-bott
   .odonto-grp-row,.odonto-arch-row{gap:4px;justify-content:flex-start;width:max-content;margin:0 auto}
   .tooth{padding:4px 0;min-width:26px}
   .tooth-svg{width:26px;height:39px}
+  .tp-prof{width:26px;height:44px}.tp-occ{width:26px;height:26px}
   .tooth-occ{width:26px;height:26px}
   .tooth-num{font-size:8.5px}
   .tooth-big-pair{gap:10px}
@@ -1336,15 +1365,14 @@ label{font-size:11.5px;font-weight:700;color:var(--t3);display:block;margin-bott
   </div>
 </div></div>
 
-<div class="overlay" id="m-tooth" style="display:none" onclick="if(event.target===this)cm('tooth')"><div class="modal" onclick="event.stopPropagation()" style="max-width:400px;max-height:88vh;overflow-y:auto">
+<div class="overlay" id="m-tooth" style="display:none" onclick="if(event.target===this)closeToothModal()"><div class="modal" onclick="event.stopPropagation()" style="max-width:420px;max-height:90vh;overflow-y:auto;padding-bottom:0">
   <div class="modal-title" id="m-tooth-t">Dente</div>
-  <div style="font-size:11px;color:var(--t3);text-align:center;margin-bottom:10px">Toque numa face (na vista oclusal ou na lista) pra alternar: Pendente → Em Trat. → Concluído → limpo</div>
+  <div style="font-size:11px;color:var(--t3);text-align:center;margin-bottom:8px">Escolha a cor e o estágio e toque nas faces (no 3D, na vista oclusal ou na lista). <b>Nada é gravado</b> até você apertar Salvar e confirmar.</div>
+  <div id="tooth-3d-view" class="t3d-view"></div>
+  <div style="display:flex;justify-content:space-between;gap:8px;margin:4px 0 8px;font-size:9.5px;color:#6a85a6"><span>Arraste pra girar · toque curto marca</span><a href="https://sketchfab.com/DundeeDental/collections/permanent-teeth-4c0d0548c40c463c8cdceb6e0d08df7f" target="_blank" rel="noopener" style="color:#6a85a6">Modelo: Univ. de Dundee (CC BY 4.0)</a></div>
+  <div id="tooth-brush" class="tb-row"></div>
+  <div id="tooth-stage" class="ts-row"></div>
   <div id="tooth-zones-wrap" class="tooth-big-pair"></div>
-  <button id="tooth-3d-btn" type="button" onclick="toggleTooth3D()" style="width:100%;padding:8px;border-radius:10px;border:1.5px solid #0f3a6b;background:#fff;color:#0f3a6b;font-weight:700;cursor:pointer;margin-bottom:10px">🔄 Ver dente em 3D</button>
-  <div id="tooth-3d" style="display:none;margin-bottom:12px">
-    <div id="tooth-3d-view" style="position:relative;height:280px;border-radius:14px;background:radial-gradient(circle at 50% 40%,#ffffff,#e3edf8);border:1px solid #d3e1f1;overflow:hidden;touch-action:none"></div>
-    <div style="display:flex;justify-content:space-between;gap:8px;margin-top:4px;font-size:9.5px;color:#6a85a6"><span>Arraste pra girar · pinça/roda pra zoom</span><a href="https://sketchfab.com/DundeeDental/collections/permanent-teeth-4c0d0548c40c463c8cdceb6e0d08df7f" target="_blank" rel="noopener" style="color:#6a85a6">Modelo: Univ. de Dundee (CC BY 4.0)</a></div>
-  </div>
   <div id="tooth-surf-sec" class="tooth-sec-t">Faces</div>
   <div id="tooth-surf-list" style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px"></div>
   <div class="tooth-sec-t">Dente inteiro</div>
@@ -1361,7 +1389,11 @@ label{font-size:11.5px;font-weight:700;color:var(--t3);display:block;margin-bott
     </div>
     <div id="tooth-log-list"></div>
   </div>
-  <div class="modal-footer"><button class="btn btn-o" onclick="cm('tooth')">Fechar</button></div>
+  <div class="tooth-savebar">
+    <div id="tooth-draft" class="tooth-draft"></div>
+    <div id="tooth-saved" style="font-size:11px;color:#15803d;min-height:0"></div>
+    <div style="display:flex;gap:8px"><button class="btn btn-o" style="flex:0 0 auto" onclick="closeToothModal()">Fechar</button><button id="tooth-save" class="tooth-save-btn" onclick="saveToothDraft()" disabled>💾 Salvar</button></div>
+  </div>
 </div></div>
 
 <div class="overlay" id="m-bud" style="display:none" onclick="if(event.target===this)cm('bud')"><div class="modal modal-lg" onclick="event.stopPropagation()">
@@ -2284,7 +2316,7 @@ function closeSidebarMobile(){
 const HELP_TEXT={
   rentLoss:'Esse alerta aparece quando, num mesmo dia, o valor pago em aluguel foi maior do que o total recebido dos pacientes atendidos naquele dia — ou seja, olhando só o aluguel, o dia "deu prejuízo". Ajuda a perceber rápido se algum período está compensando ou não.',
   deletionLog:'Toda vez que alguém exclui um registro no sistema (paciente, agendamento, orçamento, etc.), fica guardado aqui quem excluiu, quando, e uma cópia completa do que foi apagado — mesmo que a exclusão em si só possa ser feita pelo Administrador. Serve como histórico de segurança.',
-  odontogram:'Mapa dos 32 dentes, cada um em duas vistas: de perfil (vestibular) e de cima (oclusal). Clique num dente pra abrir o desenho grande. Na vista oclusal, toque em cada face (Vestibular, Lingual/Palatina, Mesial, Distal, Oclusal/Incisal) pra marcar o estágio (Pendente, Em Tratamento, Concluído) e escolha o tipo de achado na lista (Cárie, Restauração, Obturação, Outros). Achados do dente inteiro (Tratamento Endodôntico, Coroa, Prótese, Implante) e a Extração ficam na seção "Dente inteiro". O odontograma do prontuário junta o que foi marcado em todos os atendimentos do paciente.'
+  odontogram:'Mapa dos 32 dentes em fotos do modelo 3D: de frente (vestibular) e de cima (oclusal). Clique num dente pra abrir o 3D. Escolha a cor (Cárie, Restauração, Obturação, Outros) e o estágio (Pendente = hachurado, Em Tratamento = médio, Concluído = forte) e toque nas faces — no 3D, na vista oclusal ou na lista. Nada grava no toque: aperte Salvar e confirme (vale pra primeira marcação e pra qualquer mudança; o valor anterior vai pro Histórico). Achados do dente inteiro (Endodontia, Coroa, Prótese, Implante) e Extração ficam na seção "Dente inteiro". O odontograma do prontuário junta o que foi marcado em todos os atendimentos.',
 };
 function openHelp(key,btn){
   const pop=document.getElementById('help-popover');
@@ -3003,10 +3035,10 @@ const ZONE_CYCLE=['','pending','treatment','done'];
 // abaixo); fica aqui como `legacy` só pra continuar pintando superfície que já tinha sido marcada
 // assim antes — não aparece mais como opção nova no seletor nem na legenda.
 const FINDING_TYPE={
-  cavity:{label:'Cárie',color:'#ef4444',dash:null},
-  restoration:{label:'Restauração',color:'#3b82f6',dash:null},
-  obturation:{label:'Obturação',color:'#1e3a8a',dash:null,pattern:'wave'},
-  other:{label:'Outros',color:'#7c3aed',dash:null},
+  cavity:{label:'Cárie',color:'#dc2626',dash:null},
+  restoration:{label:'Restauração',color:'#2563eb',dash:null},
+  obturation:{label:'Obturação',color:'#0d9488',dash:null,pattern:'wave'},
+  other:{label:'Outros',color:'#9333ea',dash:null},
   implant:{label:'Implante',color:'#22c55e',dash:'0.8 0.6',legacy:true}
 };
 const UL=[18,17,16,15,14,13,12,11],UR=[21,22,23,24,25,26,27,28],LL=[48,47,46,45,44,43,42,41],LR=[31,32,33,34,35,36,37,38];
@@ -3062,10 +3094,10 @@ const STATUS_PRIORITY=['done','treatment','pending'];
 // ('' = sem estágio). Aparecem na vista de perfil; os achados de FACE (FINDING_TYPE) aparecem
 // na vista oclusal. Extração continua sendo entry.extracted (como sempre foi).
 const TOOTH_FINDING={
-  endo:{label:'Trat. Endodôntico',color:'#2563eb'},
-  crown:{label:'Coroa',color:'#1d4ed8'},
+  endo:{label:'Trat. Endodôntico',color:'#ea580c'},
+  crown:{label:'Coroa',color:'#ca8a04'},
   prosthesis:{label:'Prótese',color:'#16a34a'},
-  implant:{label:'Implante',color:'#22c55e'}
+  implant:{label:'Implante',color:'#475569'}
 };
 function _toothType(n){const m=+String(n).slice(1);return m<=2?'incisor':m===3?'canine':m<=5?'premolar':'molar';}
 function _toothKey(n){return _toothType(n)+(Math.floor(n/10)<=2?'U':'L');}
@@ -3176,36 +3208,114 @@ function toothOcclusalSVG(n,t,editable){
       ${over}
     </g>${dotEls}${labels}</svg>`;
 }
+// ─── Grade com FOTOS do 3D (O28/DG09/DG10, 01/12/2026) ───────────────────────────────────
+// Cada dente da grade é uma imagem fixa renderizada do modelo 3D da Univ. de Dundee
+// (odonto-img/<modelo>_<arcada>_<prof|occ>.webp, 16 modelos x 2 vistas): "prof" = vista
+// vestibular (frente do dente virada pro leitor), "occ" = vista oclusal. Os modelos são do lado
+// ESQUERDO do paciente; quadrantes 1 e 4 usam a imagem espelhada. As marcações são pintadas por
+// cima como MANCHA (cor = tipo; intensidade = estágio; pendente também leva hachura), recortadas
+// no formato exato do dente usando a própria imagem como máscara CSS.
+const _T3D_FILE=['','incisivo','incisivo_lateral','canino','premolar','premolar2','molar','molar2','molar3'];
+// Calibração manual dos modelos (01/12): eixo do dente = Y, coroa em -Y (sup.) / +Y (inf.).
+// Referencial A (anteriores + pré-molares inferiores): vestibular +Z, mesial -X.
+// Referencial B (pré-molares superiores + molares): vestibular +X, mesial +Z.
+const _T3D_CAL_B=new Set(['premolar_superior','premolar2_superior','molar_superior','molar2_superior','molar3_superior','molar_inferior','molar2_inferior','molar3_inferior']);
+const STAGE_ALPHA={'':.85,pending:.5,treatment:.72,done:.95};
+function _toothModelName(n){return`${_T3D_FILE[+String(n)[1]]}_${Math.floor(n/10)<=2?'superior':'inferior'}`;}
+function _toothImg(n,view){return`odonto-img/${_toothModelName(n)}_${view}.webp`;}
+function _toothMirror(n){const q=Math.floor(n/10);return q===1||q===4;}
+// Zonas da vista oclusal num quadro 28x28, desenhadas pro quadrante 1 (V em cima, M à direita)
+// e espelhadas por _occXform28 nos outros — mesial sempre pra linha média, vestibular pra fora.
+const OCC28_Z5={V:'0,0 28,0 19,9 9,9',M:'19,9 28,0 28,28 19,19',L:'9,19 19,19 28,28 0,28',D:'0,0 9,9 9,19 0,28',O:'9,9 19,9 19,19 9,19'};
+const OCC28_Z4={V:'0,0 28,0 14,14',M:'28,0 28,28 14,14',L:'14,14 28,28 0,28',D:'0,0 14,14 0,28'};
+const OCC28_LBL5={V:[14,5],M:[23.5,14.8],L:[14,25],D:[4.5,14.8],O:[14,14.8]},OCC28_LBL4={V:[14,6],M:[22.5,14.8],L:[14,24],D:[5.5,14.8]};
+function _occXform28(n){const q=Math.floor(n/10),sx=(q===2||q===3)?-1:1,sy=(q===3||q===4)?-1:1;return{attr:`translate(14 14) scale(${sx} ${sy}) translate(-14 -14)`,pt:(x,y)=>[sx<0?28-x:x,sy<0?28-y:y]};}
+function _surfColor(s){const ft=s.type&&FINDING_TYPE[s.type];return ft?ft.color:(s.stage?TC[s.stage]:null);}
+// Camada de mancha mascarada pelo formato do dente. O div da máscara é espelhado junto com a
+// imagem (quadrantes 1/4) e o SVG de dentro é "desespelhado", pra as zonas ficarem no lugar certo.
+function _maskLayer(src,mirror,vb,inner){
+  return`<div class="tp-mask${mirror?' mirror':''}" style="-webkit-mask-image:url(${src});mask-image:url(${src})"><svg viewBox="${vb}" preserveAspectRatio="none"${mirror?' style="transform:scaleX(-1)"':''}>${inner}</svg></div>`;
+}
+function _hatchDefs(id,color){return`<pattern id="${id}" patternUnits="userSpaceOnUse" width="2.4" height="2.4" patternTransform="rotate(45)"><rect width="2.4" height="2.4" fill="${color}" fill-opacity=".28"/><rect width="1.1" height="2.4" fill="${color}" fill-opacity=".85"/></pattern>`;}
+function toothOccPhoto(n,t,editable){
+  const m=+String(n).slice(1),Z=m<=3?OCC28_Z4:OCC28_Z5,keys=Object.keys(Z),X=_occXform28(n),w=t.whole||{},has=k=>w[k]!==undefined;
+  const src=_toothImg(n,'occ'),mir=_toothMirror(n),gone=t.extracted&&!has('implant'),gid='oc'+n+(editable?'e':'g');
+  let defs='',zones='';
+  if(!gone)for(const k of keys){const s=_normSurf(t.surfaces?.[k]),c=_surfColor(s);if(!c)continue;
+    let fill=`fill="${c}" fill-opacity="${STAGE_ALPHA[s.stage]}"`;
+    if(s.stage==='pending'){defs+=_hatchDefs(gid+k,c);fill=`fill="url(#${gid+k})"`;}
+    zones+=`<polygon points="${Z[k]}" ${fill}/>`;
+    if(FINDING_TYPE[s.type]?.pattern==='wave'){defs+=`<pattern id="${gid}w${k}" patternUnits="userSpaceOnUse" width="3.4" height="2.6"><path d="M0,1.3 Q.85,0 1.7,1.3 T3.4,1.3" fill="none" stroke="#fff" stroke-width=".45"/></pattern>`;zones+=`<polygon points="${Z[k]}" fill="url(#${gid}w${k})"/>`;}
+  }
+  if(!gone&&has('crown'))zones=`<rect x="0" y="0" width="28" height="28" fill="${TOOTH_FINDING.crown.color}" fill-opacity=".35"/>`+zones;
+  const lines=keys.map(k=>`<polygon points="${Z[k]}" fill="none" stroke="#fff" stroke-width="${editable?.35:.5}" stroke-opacity=".8"/>`).join('');
+  const masked=_maskLayer(src,mir,'0 0 28 28',`<defs>${defs}</defs><g transform="${X.attr}">${zones}${lines}</g>`);
+  let over='';
+  if(has('implant'))over+=`<circle cx="14" cy="14" r="3" fill="#e2e8f0" stroke="${TOOTH_FINDING.implant.color}" stroke-width=".9"/><path d="M12.2,14 L15.8,14 M14,12.2 L14,15.8" stroke="#64748b" stroke-width=".5"/>`;
+  else if(has('endo')&&!gone)over+=`<circle cx="14" cy="14" r="2.2" fill="${TOOTH_FINDING.endo.color}" stroke="#fff" stroke-width=".5"/>`;
+  if(has('prosthesis'))over+=`<ellipse cx="14" cy="14" rx="13.2" ry="13.2" fill="none" stroke="${TOOTH_FINDING.prosthesis.color}" stroke-width="1" stroke-dasharray="2 1.4"/>`;
+  if(has('crown')&&!gone)over+=`<ellipse cx="14" cy="14" rx="12.6" ry="12.6" fill="none" stroke="${TOOTH_FINDING.crown.color}" stroke-width="1.2"/>`;
+  if(gone)over+=`<path d="M7,7 L21,21 M21,7 L7,21" stroke="#dc2626" stroke-width="2.4" stroke-linecap="round"/>`;
+  let hit='';
+  if(editable&&!gone){const L=m<=3?OCC28_LBL4:OCC28_LBL5,upper=Math.floor(n/10)<=2;
+    hit=`<g transform="${X.attr}">${keys.map(k=>`<polygon points="${Z[k]}" fill="#000" fill-opacity="0" style="cursor:pointer" onclick="event.stopPropagation();applyBrush('${k}')"/>`).join('')}</g>`+
+      keys.map(k=>{const[x,y]=X.pt(...L[k]);return`<text x="${x}" y="${y}" font-size="3.2" fill="#0f3a6b" text-anchor="middle" font-weight="800" pointer-events="none" style="paint-order:stroke" stroke="#fff" stroke-width=".7">${k==='L'&&upper?'P':(k==='O'&&m<=3?'I':k)}</text>`;}).join('');}
+  return`<div class="tp-occ${gone?' tp-gone':''}${editable?' tp-big-occ':''}"><img src="${src}" alt=""${mir?' class="mirror"':''} loading="lazy">${masked}<svg class="tp-over" viewBox="0 0 28 28">${over}${hit}</svg></div>`;
+}
+// Vista vestibular (frente). Quadro 34x58 = proporção da imagem. Coroa: faixa de baixo no
+// superior (raiz pra cima) e faixa de cima no inferior.
+function toothProfPhoto(n,t,big){
+  const upper=Math.floor(n/10)<=2,w=t.whole||{},has=k=>w[k]!==undefined,src=_toothImg(n,'prof'),mir=_toothMirror(n);
+  const gone=t.extracted&&!has('implant'),imp=has('implant');
+  const cr=upper?{y:35,h:23}:{y:0,h:23},root=upper?{y1:35,y2:4}:{y1:23,y2:54};
+  let inner='';
+  if(has('crown')&&!gone)inner+=`<rect x="0" y="${cr.y}" width="34" height="${cr.h}" fill="${TOOTH_FINDING.crown.color}" fill-opacity="${STAGE_ALPHA[w.crown]||.6}"/>`;
+  if(has('endo')&&!gone&&!imp)inner+=`<path d="M17,${root.y1} L17,${root.y2}" stroke="${TOOTH_FINDING.endo.color}" stroke-width="3.2" stroke-linecap="round"/>`;
+  const masked=inner?_maskLayer(src,mir,'0 0 34 58',inner):'';
+  let over='';
+  if(imp){const y0=Math.min(root.y1,root.y2),y1=Math.max(root.y1,root.y2);let th='';for(let y=y0+3;y<y1-2;y+=3.2)th+=`M13.4,${y} L20.6,${y+1.2} `;
+    over+=`<path d="M13,${y0+1} L21,${y0+1} L20,${y1-3} Q17,${y1+1} 14,${y1-3} Z" fill="#e2e8f0" stroke="${TOOTH_FINDING.implant.color}" stroke-width="1"/><path d="${th}" stroke="#64748b" stroke-width=".7" fill="none"/>`;}
+  if(has('prosthesis'))over+=`<ellipse cx="17" cy="29" rx="16" ry="28" fill="none" stroke="${TOOTH_FINDING.prosthesis.color}" stroke-width="1.1" stroke-dasharray="2.4 1.8"/>`;
+  if(gone){const cy=cr.y+cr.h/2;over+=`<path d="M8,${cy-8} L26,${cy+8} M26,${cy-8} L8,${cy+8}" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>`;}
+  const st=_wholeStage(w);
+  if(st)over+=`<circle cx="29.5" cy="${upper?54:4}" r="3" fill="${TC[st]}" stroke="#fff" stroke-width=".8"/>`;
+  const cls=`tp-prof${gone?' tp-gone':''}${imp?' tp-implant':''}${big?' tp-big-prof':''}`;
+  const clip=imp?` style="clip-path:inset(${upper?'60% 0 0 0':'0 0 60% 0'})"`:'';
+  return`<div class="${cls}"><img src="${src}" alt=""${mir?' class="mirror"':''}${clip} loading="lazy">${masked}<svg class="tp-over" viewBox="0 0 34 58">${over}</svg></div>`;
+}
 function _odontoGroupRow(topBorder){
   const b=topBorder?';border-bottom:none;border-top:1px solid #c9d8ea;padding:4px 0 0':'';
   const half=(a,b2,c,d)=>`<div class="odonto-grp-half"><div class="odonto-grp" style="flex:${a}${b}">Molar</div><div class="odonto-grp" style="flex:${b2}${b}">Pré-molar</div><div class="odonto-grp" style="flex:${c}${b}">Canino</div><div class="odonto-grp" style="flex:${d}${b}">Incisivo</div></div>`;
   return`<div class="odonto-grp-row">${half(3,2,1,2)}<div style="width:1px"></div><div class="odonto-grp-half"><div class="odonto-grp" style="flex:2${b}">Incisivo</div><div class="odonto-grp" style="flex:1${b}">Canino</div><div class="odonto-grp" style="flex:2${b}">Pré-molar</div><div class="odonto-grp" style="flex:3${b}">Molar</div></div></div>`;
 }
-// Ícone de legenda (14px) por tipo — mesmo símbolo usado na ficha de referência.
+// Ícone de legenda (14px) por tipo.
 function _legIco(id,c){
   const s=inner=>`<svg viewBox="0 0 14 14" width="14" height="14" style="flex-shrink:0">${inner}</svg>`;
   switch(id){
-    case'obturation':return s(`<rect x="1.5" y="1.5" width="11" height="11" rx="2" fill="${c}"/><path d="M3,7 Q4.5,5 6,7 T9,7 T12,7" fill="none" stroke="#fff" stroke-width="1.2"/>`);
-    case'endo':return s(`<rect x="1.5" y="1.5" width="11" height="11" rx="2" fill="#fff" stroke="${c}" stroke-width="1.3"/><path d="M2,9 L9,2 M2,13 L13,2 M6,13 L13,6" stroke="${c}" stroke-width="1.1"/>`);
-    case'crown':return s(`<path d="M7,2 L12.5,12 L1.5,12 Z" fill="none" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/>`);
+    case'obturation':return s(`<rect x="1.5" y="1.5" width="11" height="11" rx="3" fill="${c}"/><path d="M3,7 Q4.5,5 6,7 T9,7 T12,7" fill="none" stroke="#fff" stroke-width="1.2"/>`);
+    case'endo':return s(`<rect x="1.5" y="1.5" width="11" height="11" rx="3" fill="#fff" stroke="${c}" stroke-width="1.3"/><path d="M7,3 L7,11" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/>`);
+    case'crown':return s(`<path d="M2,11.5 L2,5 L4.8,7.5 L7,3 L9.2,7.5 L12,5 L12,11.5 Z" fill="${c}" fill-opacity=".85" stroke="${c}" stroke-width="1" stroke-linejoin="round"/>`);
     case'prosthesis':return s(`<circle cx="7" cy="7" r="5.3" fill="none" stroke="${c}" stroke-width="1.5" stroke-dasharray="2.2 1.6"/>`);
-    case'implant':return s(`<path d="M5,2 L9,2 L8.6,11 Q7,13.5 5.4,11 Z" fill="#dfe5ec" stroke="${c}" stroke-width="1.1"/><path d="M5,5 L9,5.8 M5,8 L9,8.8" stroke="#7b8794" stroke-width=".9"/>`);
+    case'implant':return s(`<path d="M5,2 L9,2 L8.6,11 Q7,13.5 5.4,11 Z" fill="#e2e8f0" stroke="${c}" stroke-width="1.1"/><path d="M5,5 L9,5.8 M5,8 L9,8.8" stroke="#64748b" stroke-width=".9"/>`);
     case'extracted':return s(`<path d="M2.5,2.5 L11.5,11.5 M11.5,2.5 L2.5,11.5" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/>`);
-    default:return s(`<rect x="1.5" y="1.5" width="11" height="11" rx="2" fill="${c}"${FINDING_TYPE[id]?.dash?` fill-opacity=".35" stroke="${c}" stroke-dasharray="2 1.4"`:''}/>`);
+    default:return s(`<rect x="1.5" y="1.5" width="11" height="11" rx="3" fill="${c}"/>`);
   }
 }
+function _stageSwatch(st){const c='#475569';
+  if(st==='pending')return`<svg viewBox="0 0 14 14" width="14" height="14"><defs>${_hatchDefs('lgh',c)}</defs><rect x="1.5" y="1.5" width="11" height="11" rx="3" fill="url(#lgh)"/></svg>`;
+  return`<svg viewBox="0 0 14 14" width="14" height="14"><rect x="1.5" y="1.5" width="11" height="11" rx="3" fill="${c}" fill-opacity="${STAGE_ALPHA[st]}"/></svg>`;}
 function _odontoLegendHTML(){
   const surf=Object.entries(FINDING_TYPE).filter(([,f])=>!f.legacy).map(([id,f])=>`<div class="odonto-li">${_legIco(id,f.color)}${f.label}</div>`).join('');
   const whole=Object.entries(TOOTH_FINDING).map(([id,f])=>`<div class="odonto-li">${_legIco(id,f.color)}${f.label}</div>`).join('');
-  const stage=[['pending','Pendente'],['treatment','Em Trat.'],['done','Concluído']].map(([k,l])=>`<div class="odonto-li"><span class="odonto-dot" style="background:${TC[k]}"></span>${l}</div>`).join('');
+  const stage=[['pending','Pendente (hachurado)'],['treatment','Em Trat. (médio)'],['done','Concluído (forte)']].map(([k,l])=>`<div class="odonto-li">${_stageSwatch(k)}${l}</div>`).join('');
   return`<div class="odonto-leg"><span class="odonto-leg-t">Faces</span>${surf}</div>
     <div class="odonto-leg"><span class="odonto-leg-t">Dente inteiro</span>${whole}<div class="odonto-li">${_legIco('extracted','#dc2626')}Extração</div></div>
-    <div class="odonto-leg"><span class="odonto-leg-t">Estágio</span>${stage}<div class="odonto-li" style="color:#7b8da3;font-weight:500">V vestibular · L/P lingual/palatina · M mesial · D distal · O oclusal/incisal</div></div>`;
+    <div class="odonto-leg"><span class="odonto-leg-t">Estágio</span>${stage}<div class="odonto-li" style="color:#7b8da3;font-weight:500">V vestibular · L/P lingual/palatina · M mesial · D distal · O/I oclusal/incisal</div></div>`;
 }
 function buildOdonto(cid,odo){
   const w=document.getElementById(cid);if(!w)return;
   const col=(n,upper)=>{const t=_normTooth(odo[n]);const num=`<div class="tooth-num">${n}</div>`;
-    const pr=toothProfileSVG(n,t,false),oc=toothOcclusalSVG(n,t,false);
+    const pr=toothProfPhoto(n,t,false),oc=toothOccPhoto(n,t,false);
     return`<div class="tooth" onclick="openToothModal(${n},'${cid}')" title="Dente ${n}—${TN[n]||''}${t.obs?'\n'+t.obs:''}">${upper?num+pr+oc:oc+pr+num}</div>`;};
   const archRow=(a,b,upper)=>`<div class="odonto-arch-row"><div class="odonto-arch-half">${a.map(n=>col(n,upper)).join('')}</div><div class="odonto-midline"></div><div class="odonto-arch-half">${b.map(n=>col(n,upper)).join('')}</div></div>`;
   w.innerHTML=`<div class="odonto-jaw-label">Arcada Superior (Maxilar)</div>
@@ -3223,106 +3333,94 @@ const SURF_STATUS_LABEL={pending:'Pendente',treatment:'Em Tratamento',done:'Conc
 function _oclusalName(n){return(+String(n).slice(1))<=3?'Incisal':'Oclusal';}
 function _surfName(k,n){if(k==='O')return _oclusalName(n);if(k==='L')return Math.floor(n/10)<=2?'Palatina':'Lingual';return SURF_NAME[k]||k;}
 function _surfKeys(n){return(+String(n).slice(1))<=3?['V','D','L','M']:['V','D','L','M','O'];}
-function openToothModal(n,cid){_dispose3D();_activeTooth=n;_activeOdonto=cid;document.getElementById('m-tooth-t').textContent=`Dente ${n} — ${TN[n]||''}`;document.getElementById('tooth-obs').value=_normTooth(currentOdonto[n]).obs;renderToothZonesEditor();om('tooth');}
-// ─── Dente em 3D (O27/DG08) ───────────────────────────────────────────────────────────
-// Modelos da Univ. de Dundee (CC BY 4.0, ver modelos-3d/CREDITOS.txt), um por posição+arcada (16),
-// comprimidos com meshopt. Os modelos são de dentes do lado ESQUERDO do paciente (quadrantes
-// 2 e 3); nos quadrantes 1 e 4 o modelo é espelhado. three.js só é importado no 1º uso.
-let _t3d=null,_t3dSeq=0;
-// Um modelo por posição (1 a 8) do quadrante: central, lateral, canino, 1º/2º pré-molar, 1º/2º/3º molar
-const _T3D_FILE=['','incisivo','incisivo_lateral','canino','premolar','premolar2','molar','molar2','molar3'];
-function _dispose3D(){
-  _t3dSeq++;
-  const box=document.getElementById('tooth-3d'),btn=document.getElementById('tooth-3d-btn');
-  if(box)box.style.display='none';
-  if(btn)btn.textContent='🔄 Ver dente em 3D';
-  if(!_t3d)return;
-  cancelAnimationFrame(_t3d.raf);_t3d.ro&&_t3d.ro.disconnect();_t3d.controls.dispose();
-  _t3d.scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){[].concat(o.material).forEach(m=>{for(const k in m){if(m[k]&&m[k].isTexture)m[k].dispose()}m.dispose()})}});
-  _t3d.renderer.dispose();_t3d.renderer.domElement.remove();_t3d=null;
+
+// ─── Modal do dente: RASCUNHO + confirmação dupla (regra do Marcos, 01/12/2026) ───────────
+// Nada do que se toca no modal grava direto: toda mudança (face, dente inteiro, extração,
+// observação, histórico) vai pra _toothDraft. Só "Salvar" → confirmação (lista "antes → depois")
+// grava em currentOdonto — vale pra primeira marcação e pra qualquer mudança. Cada mudança de
+// marcação confirmada também entra sozinha no Histórico do dente, com o valor anterior, pra
+// nunca perder a referência. Fechar com rascunho pendente pergunta se quer descartar.
+let _toothDraft=null,_toothBrush='cavity',_toothStage='pending';
+function _tCur(){return _toothDraft||_normTooth(currentOdonto[_activeTooth]);}
+function _surfLabel(v){const s=_normSurf(v);if(!s.type&&!s.stage)return'vazio';return[s.type?FINDING_TYPE[s.type]?.label:'Sem tipo',s.stage?SURF_STATUS_LABEL[s.stage]:''].filter(Boolean).join(' · ');}
+function _wholeLabel(v){return v===undefined?'não':(v?SURF_STATUS_LABEL[v]:'marcado');}
+function _toothDiff(a,b,n){
+  const out=[],mark=[];
+  for(const k of ['V','D','L','M','O']){const x=_surfLabel(a.surfaces[k]),y=_surfLabel(b.surfaces[k]);if(x!==y){out.push(`${_surfName(k,n)}: ${x} → ${y}`);mark.push({surface:k,text:`Marcação ${_surfName(k,n)}: ${x} → ${y}`});}}
+  for(const id of Object.keys(TOOTH_FINDING)){const x=a.whole[id],y=b.whole[id];if(x!==y){const t=`${TOOTH_FINDING[id].label}: ${_wholeLabel(x)} → ${_wholeLabel(y)}`;out.push(t);mark.push({surface:'geral',text:t});}}
+  if(!!a.extracted!==!!b.extracted){const t=`Extração: ${a.extracted?'sim':'não'} → ${b.extracted?'sim':'não'}`;out.push(t);mark.push({surface:'geral',text:t});}
+  if((a.obs||'')!==(b.obs||''))out.push(`Observação: "${a.obs||''}" → "${b.obs||''}"`);
+  const nl=b.log.length-a.log.length;if(nl>0)out.push(`${nl} novo(s) registro(s) no histórico`);
+  return{lines:out,marks:mark};
 }
-async function toggleTooth3D(){
-  const box=document.getElementById('tooth-3d'),view=document.getElementById('tooth-3d-view'),btn=document.getElementById('tooth-3d-btn');
-  if(box.style.display!=='none'){_dispose3D();return;}
-  const seq=++_t3dSeq,n=_activeTooth,q=+String(n)[0];
-  box.style.display='block';btn.textContent='✕ Fechar 3D';
-  view.innerHTML='<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;color:#6a85a6">Carregando modelo 3D…</div>';
-  try{
-    const [THREE,{GLTFLoader},{OrbitControls},{MeshoptDecoder}]=await Promise.all([
-      import('three'),import('three/addons/loaders/GLTFLoader.js'),
-      import('three/addons/controls/OrbitControls.js'),import('three/addons/libs/meshopt_decoder.module.js')]);
-    const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
-    const file=`modelos-3d/${_T3D_FILE[+String(n)[1]]}_${q<=2?'superior':'inferior'}.glb`;
-    const gltf=await loader.loadAsync(file);
-    if(seq!==_t3dSeq)return; // modal fechado/trocado enquanto carregava
-    view.innerHTML='';
-    const w=view.clientWidth,h=view.clientHeight;
-    const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
-    renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(w,h);
-    renderer.outputColorSpace=THREE.SRGBColorSpace;
-    view.appendChild(renderer.domElement);
-    const scene=new THREE.Scene();
-    scene.add(new THREE.HemisphereLight(0xffffff,0xb9c7d8,1.6));
-    const key=new THREE.DirectionalLight(0xffffff,1.6);key.position.set(2,3,4);scene.add(key);
-    const rim=new THREE.DirectionalLight(0xffffff,.6);rim.position.set(-3,-1,-2);scene.add(rim);
-    const model=gltf.scene;
-    if(q===1||q===4){model.scale.x*=-1;model.traverse(o=>{if(o.isMesh)[].concat(o.material).forEach(m=>m.side=THREE.DoubleSide)});}
-    const pivot=new THREE.Group();pivot.add(model);scene.add(pivot);
-    const bb=new THREE.Box3().setFromObject(model),c=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3());
-    model.position.sub(c);
-    const r=Math.max(sz.x,sz.y,sz.z);
-    const camera=new THREE.PerspectiveCamera(35,w/h,r/100,r*20);
-    camera.position.set(0,0,r*2.1);
-    const controls=new OrbitControls(camera,renderer.domElement);
-    controls.enableDamping=true;controls.enablePan=false;controls.minDistance=r*.9;controls.maxDistance=r*5;
-    controls.autoRotate=true;controls.autoRotateSpeed=2;
-    controls.addEventListener('start',()=>{controls.autoRotate=false});
-    const ro=new ResizeObserver(()=>{const W=view.clientWidth,H=view.clientHeight;if(!W||!H)return;renderer.setSize(W,H);camera.aspect=W/H;camera.updateProjectionMatrix();});
-    ro.observe(view);
-    _t3d={renderer,scene,camera,controls,ro,raf:0};
-    const loop=()=>{if(!_t3d)return;controls.update();renderer.render(scene,camera);_t3d.raf=requestAnimationFrame(loop);};
-    loop();
-  }catch(err){
-    console.warn('[3D] falha ao carregar',err);
-    if(seq===_t3dSeq)view.innerHTML='<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;font-size:12px;color:#b91c1c">Não foi possível carregar o 3D (sem internet?). O odontograma continua funcionando normalmente.</div>';
-  }
+function _toothDirty(){return!!_toothDraft&&_toothDiff(_normTooth(currentOdonto[_activeTooth]),_toothDraft,_activeTooth).lines.length>0;}
+function renderToothSaveBar(){
+  const box=document.getElementById('tooth-draft'),btn=document.getElementById('tooth-save');if(!box||!btn)return;
+  const d=_toothDiff(_normTooth(currentOdonto[_activeTooth]),_tCur(),_activeTooth).lines;
+  box.innerHTML=d.length?`<b>${d.length} mudança(s) não salva(s):</b><br>`+d.map(x=>'• '+x.replace(/</g,'&lt;')).join('<br>'):'Nenhuma mudança pendente. Toque nas faces pra marcar.';
+  box.classList.toggle('dirty',d.length>0);btn.disabled=!d.length;btn.textContent=d.length?`💾 Salvar ${d.length} mudança(s)…`:'💾 Salvar';
+}
+async function saveToothDraft(){
+  if(!_activeTooth||!_toothDraft)return;
+  const saved=_normTooth(currentOdonto[_activeTooth]),d=_toothDiff(saved,_toothDraft,_activeTooth);
+  if(!d.lines.length)return;
+  if(!await confirm(`Confirmar as mudanças no dente ${_activeTooth} (${TN[_activeTooth]||''})?\n\n${d.lines.map(x=>'• '+x).join('\n')}`))return;
+  const now=Date.now(),entry=JSON.parse(JSON.stringify(_toothDraft));
+  entry.log=[...entry.log,...d.marks.map(x=>({ts:now,surface:x.surface,text:x.text}))];
+  if(_toothHasContent(entry))currentOdonto[_activeTooth]=entry;else delete currentOdonto[_activeTooth];
+  _toothDraft=_normTooth(JSON.parse(JSON.stringify(currentOdonto[_activeTooth]||null)));
+  buildOdonto(_activeOdonto||'v-odonto',currentOdonto);renderToothZonesEditor();
+  const ok=document.getElementById('tooth-saved');if(ok){ok.textContent='✓ Salvo no dente (grava de vez ao salvar o atendimento).';setTimeout(()=>{if(ok)ok.textContent='';},4000);}
+}
+async function closeToothModal(){
+  if(_toothDirty()&&!await confirm('Há mudanças NÃO salvas neste dente. Fechar e descartar?'))return;
+  _toothDraft=null;cm('tooth');
+}
+function openToothModal(n,cid){
+  _dispose3D();_activeTooth=n;_activeOdonto=cid;
+  _toothDraft=_normTooth(JSON.parse(JSON.stringify(currentOdonto[n]||null)));
+  document.getElementById('m-tooth-t').textContent=`Dente ${n} — ${TN[n]||''}`;
+  document.getElementById('tooth-obs').value=_toothDraft.obs;
+  renderToothBrush();renderToothZonesEditor();om('tooth');load3DTooth();
+}
+function renderToothBrush(){
+  const b=document.getElementById('tooth-brush'),s=document.getElementById('tooth-stage');if(!b||!s)return;
+  b.innerHTML=Object.entries(FINDING_TYPE).filter(([,f])=>!f.legacy).map(([id,f])=>`<button type="button" class="tb-btn${_toothBrush===id?' on':''}" onclick="_toothBrush='${id}';renderToothBrush()"><i style="background:${f.color}"></i>${f.label}</button>`).join('')+
+    `<button type="button" class="tb-btn${_toothBrush==='erase'?' on':''}" onclick="_toothBrush='erase';renderToothBrush()">🧽 Apagar</button>`;
+  s.innerHTML=[['pending','Pendente'],['treatment','Em trat.'],['done','Concluído']].map(([k,l])=>`<button type="button" class="ts-btn${_toothStage===k?' on':''}" onclick="_toothStage='${k}';renderToothBrush()"${_toothBrush==='erase'?' disabled':''}>${l}</button>`).join('');
+}
+// Toque numa face (3D, vista oclusal ou lista) aplica o "pincel": cor/tipo + estágio escolhidos.
+// Tocar com o mesmo tipo e estágio que a face já tem limpa a face. Tudo no rascunho.
+function applyBrush(k){
+  if(!_activeTooth)return;const t=_tCur();if(t.extracted)return;
+  const cur=_normSurf(t.surfaces[k]),surfaces={...t.surfaces};
+  if(_toothBrush==='erase'||(cur.type===_toothBrush&&cur.stage===_toothStage))delete surfaces[k];
+  else surfaces[k]={type:_toothBrush,stage:_toothStage};
+  _commitTooth({...t,surfaces});
 }
 function renderToothZonesEditor(){
-  const t=_normTooth(currentOdonto[_activeTooth]);
-  document.getElementById('tooth-zones-wrap').innerHTML=`<div class="tooth-big"><div class="tooth-big-cap">Vestibular</div>${toothProfileSVG(_activeTooth,t,true)}</div><div class="tooth-big"><div class="tooth-big-cap">Oclusal — toque nas faces</div>${toothOcclusalSVG(_activeTooth,t,true)}</div>`;
+  const t=_tCur();
+  document.getElementById('tooth-zones-wrap').innerHTML=`<div class="tooth-big"><div class="tooth-big-cap">Frente</div>${toothProfPhoto(_activeTooth,t,true)}</div><div class="tooth-big"><div class="tooth-big-cap">Oclusal — toque nas faces</div>${toothOccPhoto(_activeTooth,t,true)}</div>`;
   const btn=document.getElementById('tooth-extracted-btn');
   btn.style.background=t.extracted?'#dc2626':'#fef2f2';btn.style.color=t.extracted?'#fff':'#dc2626';
   btn.textContent=t.extracted?'✕ Extraído (clique pra desfazer)':'✕ Marcar como Extraído';
-  renderToothSurfaceList(t);
-  renderToothWholeList(t);
-  renderToothLog(t);
+  renderToothSurfaceList(t);renderToothWholeList(t);renderToothLog(t);renderToothSaveBar();_paint3D();
 }
-// Lista de faces em formato de botão — alternativa ao clique no desenho, pensada pro celular.
-// Botão cicla o estágio; o <select> ao lado escolhe o tipo de achado (irmãos, não aninhados).
 function renderToothSurfaceList(t){
   const wrap=document.getElementById('tooth-surf-list');if(!wrap)return;
   const sec=document.getElementById('tooth-surf-sec');
   if(t.extracted){wrap.innerHTML='';if(sec)sec.style.display='none';return;}
   if(sec)sec.style.display='';
+  const saved=_normTooth(currentOdonto[_activeTooth]);
   wrap.innerHTML=_surfKeys(_activeTooth).map(k=>{
-    const s=_normSurf(t.surfaces[k]);
-    const ft=s.type?FINDING_TYPE[s.type]:null;
-    const color=ft?ft.color:(s.stage?TC[s.stage]:'#d5e0ec');
-    const on=ft||s.stage;
-    return`<div style="display:flex;align-items:center;gap:6px;width:100%">
-      <button type="button" onclick="cycleZone('${k}')" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex:1;min-width:0;padding:9px 12px;border-radius:9px;border:1.5px solid ${color};background:${on?color+'1f':'#fff'};color:#1e293b;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;text-align:left">
-        <span>${_surfName(k,_activeTooth)}</span>
-        <span style="display:flex;align-items:center;gap:6px;color:${s.stage?'#334155':'#94a3b8'};font-weight:700">${s.stage?SURF_STATUS_LABEL[s.stage]:'—'}<span style="width:9px;height:9px;border-radius:50%;background:${s.stage?TC[s.stage]:'#d5e0ec'}"></span></span>
-      </button>
-      <select onchange="setZoneType('${k}',this.value)" style="flex:0 0 auto;width:112px;padding:8px 6px;border-radius:9px;border:1.5px solid ${ft?ft.color:'#d5e0ec'};background:#fff;color:#1e293b;font-family:inherit;font-size:11px;font-weight:700">
-        <option value=""${s.type?'':' selected'}>Sem tipo</option>
-        ${Object.entries(FINDING_TYPE).filter(([id,f])=>!f.legacy||s.type===id).map(([id,f])=>`<option value="${id}"${s.type===id?' selected':''}>${f.label}</option>`).join('')}
-      </select>
-    </div>`;
+    const s=_normSurf(t.surfaces[k]),c=_surfColor(s),changed=_surfLabel(saved.surfaces[k])!==_surfLabel(t.surfaces[k]);
+    return`<button type="button" onclick="applyBrush('${k}')" class="tsurf${changed?' changed':''}" style="border-color:${c||'#d5e0ec'};background:${c?c+'22':'#fff'}">
+      <span class="tsurf-sw" style="background:${c||'#e2e8f0'};opacity:${c?STAGE_ALPHA[s.stage]:1}"></span>
+      <span style="flex:1">${_surfName(k,_activeTooth)}</span>
+      <span style="font-size:11.5px;color:${c?'#334155':'#94a3b8'}">${c?_surfLabel(t.surfaces[k]):'—'}${changed?' <b style="color:#b45309">• não salvo</b>':''}</span>
+    </button>`;
   }).join('');
 }
-// Achados do dente inteiro (endodontia, coroa, prótese, implante): botão liga/desliga e, quando
-// ligado, um <select> de estágio ao lado.
 function renderToothWholeList(t){
   const wrap=document.getElementById('tooth-whole-list');if(!wrap)return;
   wrap.innerHTML=Object.entries(TOOTH_FINDING).map(([id,f])=>{
@@ -3337,9 +3435,8 @@ function renderToothWholeList(t){
     </div>`;
   }).join('');
 }
-// Histórico cronológico de observações por superfície — soma-se à Observação Geral (que
-// continua existindo, sem migração), não a substitui. Sempre um novo registro, nunca edita um
-// já existente — é um log de acompanhamento do tratamento, não um campo de texto único.
+// Histórico cronológico por superfície — só adiciona, nunca edita. Registros novos entram no
+// rascunho e só gravam junto com o "Salvar".
 function renderToothLog(t){
   const wrap=document.getElementById('tooth-log-list');if(!wrap)return;
   const sel=document.getElementById('tooth-log-surf');
@@ -3349,73 +3446,129 @@ function renderToothLog(t){
     if([...sel.options].some(o=>o.value===prev))sel.value=prev;
   }
   if(!t.log.length){wrap.innerHTML='<div style="font-size:11.5px;color:#94a3b8;text-align:center;padding:6px 0">Nenhum registro ainda.</div>';return;}
+  const nSaved=_normTooth(currentOdonto[_activeTooth]).log.length;
   const bySurf=k=>k==='geral'?'Geral':_surfName(k,_activeTooth);
-  wrap.innerHTML=[...t.log].reverse().map(e=>`<div style="padding:7px 10px;border-radius:8px;background:#f8fbff;border:1px solid #dbe6f2;margin-bottom:6px">
-    <div style="display:flex;justify-content:space-between;gap:8px;font-size:10px;color:#6a85a6;font-weight:700;margin-bottom:2px"><span>${bySurf(e.surface)}</span><span>${new Date(e.ts).toLocaleDateString('pt-BR')}</span></div>
-    <div style="font-size:12px;color:#1e293b;line-height:1.4">${e.text}</div>
+  wrap.innerHTML=t.log.map((e,i)=>({e,i})).reverse().map(({e,i})=>`<div style="padding:7px 10px;border-radius:8px;background:${i>=nSaved?'#fffbeb':'#f8fbff'};border:1px ${i>=nSaved?'dashed #f59e0b':'solid #dbe6f2'};margin-bottom:6px">
+    <div style="display:flex;justify-content:space-between;gap:8px;font-size:10px;color:#6a85a6;font-weight:700;margin-bottom:2px"><span>${bySurf(e.surface)}${i>=nSaved?' · <span style="color:#b45309">não salvo</span>':''}</span><span>${new Date(e.ts).toLocaleDateString('pt-BR')}</span></div>
+    <div style="font-size:12px;color:#1e293b;line-height:1.4">${String(e.text).replace(/</g,'&lt;')}</div>
   </div>`).join('');
 }
 function addToothLogEntry(){
   if(!_activeTooth)return;
   const sel=document.getElementById('tooth-log-surf'),input=document.getElementById('tooth-log-text');
   const text=(input.value||'').trim();if(!text)return;
-  const t=_normTooth(currentOdonto[_activeTooth]);
-  input.value='';
+  const t=_tCur();input.value='';
   _commitTooth({...t,log:[...t.log,{ts:Date.now(),surface:sel.value,text}]});
 }
-// Uma superfície "tem conteúdo" se tiver tipo OU estágio (objeto {type,stage} é sempre truthy).
 function _surfHasContent(v){const s=_normSurf(v);return!!(s.type||s.stage);}
-function _toothHasContent(e){return!!(e.extracted||Object.values(e.surfaces||{}).some(_surfHasContent)||Object.keys(e.whole||{}).length||e.obs||(e.log&&e.log.length));}
-function _commitTooth(entry){
-  if(_toothHasContent(entry))currentOdonto[_activeTooth]=entry;else delete currentOdonto[_activeTooth];
-  renderToothZonesEditor();buildOdonto(_activeOdonto||'v-odonto',currentOdonto);
-}
+function _toothHasContent(e){return!!(e&&(e.extracted||Object.values(e.surfaces||{}).some(_surfHasContent)||Object.keys(e.whole||{}).length||e.obs||(e.log&&e.log.length)));}
+// Agora só atualiza o RASCUNHO (não grava em currentOdonto — isso é o saveToothDraft).
+function _commitTooth(entry,light){_toothDraft=entry;if(light){renderToothSaveBar();return;}renderToothZonesEditor();}
 function _obsNow(){return document.getElementById('tooth-obs').value;}
-// Clique na face (no dente ou na lista) cicla só o ESTÁGIO; o tipo só muda pelo <select>.
-function cycleZone(k){
-  if(!_activeTooth)return;const t=_normTooth(currentOdonto[_activeTooth]);if(t.extracted)return;
-  const cur=_normSurf(t.surfaces[k]);
-  const nextStage=ZONE_CYCLE[(ZONE_CYCLE.indexOf(cur.stage)+1)%ZONE_CYCLE.length];
-  const surfaces={...t.surfaces};
-  if(cur.type||nextStage)surfaces[k]={type:cur.type,stage:nextStage};else delete surfaces[k];
-  _commitTooth({...t,surfaces,obs:_obsNow()});
-}
-function setZoneType(k,type){
-  if(!_activeTooth)return;const t=_normTooth(currentOdonto[_activeTooth]);if(t.extracted)return;
-  const cur=_normSurf(t.surfaces[k]);
-  const newType=type||null;
-  const surfaces={...t.surfaces};
-  if(newType||cur.stage)surfaces[k]={type:newType,stage:cur.stage};else delete surfaces[k];
-  _commitTooth({...t,surfaces,obs:_obsNow()});
-}
 function toggleWholeFinding(id){
-  if(!_activeTooth)return;const t=_normTooth(currentOdonto[_activeTooth]);
+  if(!_activeTooth)return;const t=_tCur();
   const whole={...t.whole};if(whole[id]!==undefined)delete whole[id];else whole[id]='';
-  _commitTooth({...t,whole,obs:_obsNow()});
+  _commitTooth({...t,whole});
 }
-function setWholeStage(id,st){
-  if(!_activeTooth)return;const t=_normTooth(currentOdonto[_activeTooth]);
-  _commitTooth({...t,whole:{...t.whole,[id]:st||''},obs:_obsNow()});
-}
-function toggleToothExtracted(){
-  if(!_activeTooth)return;const t=_normTooth(currentOdonto[_activeTooth]);
-  _commitTooth({...t,surfaces:t.extracted?t.surfaces:{},extracted:!t.extracted,obs:_obsNow()});
-}
-function _updateToothObs(){
-  if(!_activeTooth)return;const t=_normTooth(currentOdonto[_activeTooth]);
-  _commitTooth({...t,obs:_obsNow()});
-}
-// Duplo-check de propósito: "Limpar Tudo" apaga marcação de superfície, achados do dente
-// inteiro, extração, observação geral E todo o histórico do dente de uma vez, sem desfazer —
-// pedido explícito do usuário depois de um susto real de sincronização (ver CLAUDE.md).
+function setWholeStage(id,st){if(!_activeTooth)return;const t=_tCur();_commitTooth({...t,whole:{...t.whole,[id]:st||''}});}
+function toggleToothExtracted(){if(!_activeTooth)return;const t=_tCur();_commitTooth({...t,surfaces:t.extracted?t.surfaces:{},extracted:!t.extracted});}
+function _updateToothObs(){if(!_activeTooth)return;_commitTooth({..._tCur(),obs:_obsNow()},true);}
+// "Limpar Tudo" já tem a própria confirmação (lista tudo o que se perde) e grava direto.
 async function clearTooth(){
   if(!_activeTooth)return;
   const t=_normTooth(currentOdonto[_activeTooth]);
   if(_toothHasContent(t) && !await confirm(`Limpar TUDO do dente ${_activeTooth} (${TN[_activeTooth]||''})?\n\nIsso apaga marcações das faces, achados do dente inteiro, extração, observação geral e todo o histórico (${t.log.length} registro${t.log.length===1?'':'s'}). Não pode ser desfeito.`))return;
-  delete currentOdonto[_activeTooth];
+  delete currentOdonto[_activeTooth];_toothDraft=_normTooth(null);
   document.getElementById('tooth-obs').value='';
   const logInput=document.getElementById('tooth-log-text');if(logInput)logInput.value='';
   renderToothZonesEditor();buildOdonto(_activeOdonto||'v-odonto',currentOdonto);
+}
+
+// ─── Dente em 3D no modal, com marcação em mancha (O27/O28) ───────────────────────────────
+// Abre sozinho junto com o modal. Cada vértice da coroa é classificado numa face (M/D/V/L/O)
+// pela calibração do modelo; a mancha é pintada por cor de vértice. Toque curto = pincel
+// (applyBrush), arrastar = girar. Sem internet/sem WebGL: fica a vista 2D (fotos) de reserva.
+let _t3d=null,_t3dSeq=0;
+function _dispose3D(){
+  _t3dSeq++;
+  if(!_t3d)return;
+  cancelAnimationFrame(_t3d.raf);_t3d.ro&&_t3d.ro.disconnect();_t3d.controls.dispose();
+  _t3d.scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){[].concat(o.material).forEach(m=>{for(const k in m){if(m[k]&&m[k].isTexture)m[k].dispose()}m.dispose()})}});
+  _t3d.renderer.dispose();_t3d.renderer.domElement.remove();_t3d=null;
+}
+function _paint3D(){
+  if(!_t3d||_t3d.n!==_activeTooth)return;
+  const t=_tCur(),THREE=_t3d.THREE,tmp=new THREE.Color(),w=t.whole||{},gone=t.extracted&&w.implant===undefined;
+  const crownC=w.crown!==undefined?new THREE.Color(TOOTH_FINDING.crown.color):null,crownA=STAGE_ALPHA[w.crown||'']||.6;
+  for(const {mesh,zones,col} of _t3d.parts){
+    for(let i=0;i<zones.length;i++){const z=zones[i];let r=1,g=1,b=1;
+      const s=z?_normSurf(t.surfaces[z]):null,c=s&&_surfColor(s);
+      if(c&&!gone){tmp.set(c);const a=STAGE_ALPHA[s.stage];r=1-a+a*tmp.r;g=1-a+a*tmp.g;b=1-a+a*tmp.b;}
+      else if(z&&crownC&&!gone){const a=crownA;r=1-a+a*crownC.r;g=1-a+a*crownC.g;b=1-a+a*crownC.b;}
+      col[i*3]=r;col[i*3+1]=g;col[i*3+2]=b;}
+    mesh.geometry.attributes.color.needsUpdate=true;
+    [].concat(mesh.material).forEach(m=>{m.transparent=gone;m.opacity=gone?.25:1;m.needsUpdate=true;});
+  }
+}
+async function load3DTooth(){
+  const view=document.getElementById('tooth-3d-view');if(!view)return;
+  const seq=++_t3dSeq,n=_activeTooth,q=Math.floor(n/10),upper=q<=2,name=_toothModelName(n);
+  view.innerHTML='<div class="t3d-msg">Carregando dente em 3D…</div>';
+  try{
+    const [THREE,{GLTFLoader},{OrbitControls},{MeshoptDecoder}]=await Promise.all([
+      import('three'),import('three/addons/loaders/GLTFLoader.js'),
+      import('three/addons/controls/OrbitControls.js'),import('three/addons/libs/meshopt_decoder.module.js')]);
+    const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
+    const gltf=await loader.loadAsync(`modelos-3d/${name}.glb`);
+    if(seq!==_t3dSeq)return; // modal fechado/trocado enquanto carregava
+    const root=gltf.scene;root.updateMatrixWorld(true);
+    const bb=new THREE.Box3().setFromObject(root),c=bb.getCenter(new THREE.Vector3()),s=bb.getSize(new THREE.Vector3());
+    const B=_T3D_CAL_B.has(name),vAx=B?new THREE.Vector3(1,0,0):new THREE.Vector3(0,0,1),mAx=B?new THREE.Vector3(0,0,1):new THREE.Vector3(-1,0,0);
+    const crown=new THREE.Vector3(0,upper?-1:1,0),h=s.y,tip=h/2,maxR=Math.max(s.x,s.z)/2,m=+String(n)[1];
+    const zoneOf=p=>{const along=p.dot(crown);if(along<tip-h*.36)return null;const hv=p.dot(vAx),hm=p.dot(mAx),rad=Math.hypot(hv,hm);
+      if(m>3&&along>tip-h*.11&&rad<maxR*.55)return'O';if(m<=3&&along>tip-h*.05)return null;
+      return Math.abs(hv)>=Math.abs(hm)?(hv>0?'V':'L'):(hm>0?'M':'D');};
+    const parts=[],v=new THREE.Vector3();
+    root.traverse(o=>{if(!o.isMesh)return;const pos=o.geometry.attributes.position,zones=new Array(pos.count);
+      for(let i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i).applyMatrix4(o.matrixWorld).sub(c);zones[i]=zoneOf(v);}
+      const col=new Float32Array(pos.count*3).fill(1);o.geometry.setAttribute('color',new THREE.BufferAttribute(col,3));
+      [].concat(o.material).forEach(mt=>{mt.vertexColors=true;mt.side=THREE.DoubleSide;mt.needsUpdate=true;});
+      parts.push({mesh:o,zones,col});});
+    view.innerHTML='';
+    const W=view.clientWidth,H=view.clientHeight;
+    const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+    renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(W,H);renderer.outputColorSpace=THREE.SRGBColorSpace;
+    view.appendChild(renderer.domElement);
+    const scene=new THREE.Scene();
+    scene.add(new THREE.HemisphereLight(0xffffff,0xb9c7d8,1.5));
+    const key=new THREE.DirectionalLight(0xffffff,1.6);key.position.set(2,3,4);scene.add(key);
+    const rim=new THREE.DirectionalLight(0xffffff,.7);rim.position.set(-3,-1,-2);scene.add(rim);
+    const pivot=new THREE.Group();pivot.add(root);root.position.sub(c);
+    const mir=q===1||q===4;if(mir)pivot.scale.x=-1;scene.add(pivot);
+    const r=Math.max(s.x,s.y,s.z);
+    const camera=new THREE.PerspectiveCamera(35,W/H,r/100,r*20);
+    const vis=vAx.clone();if(mir)vis.x*=-1;
+    camera.position.copy(vis.multiplyScalar(r*1.75)).add(crown.clone().multiplyScalar(r*.75));camera.lookAt(0,0,0);
+    const controls=new OrbitControls(camera,renderer.domElement);
+    controls.enableDamping=true;controls.enablePan=false;controls.minDistance=r*.9;controls.maxDistance=r*5;
+    const ro=new ResizeObserver(()=>{const w2=view.clientWidth,h2=view.clientHeight;if(!w2||!h2)return;renderer.setSize(w2,h2);camera.aspect=w2/h2;camera.updateProjectionMatrix();});
+    ro.observe(view);
+    _t3d={THREE,renderer,scene,camera,controls,ro,raf:0,parts,n};
+    // toque curto (sem arrastar) numa face = pincel
+    const rc=new THREE.Raycaster(),ptr=new THREE.Vector2();let down=null;
+    renderer.domElement.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,t:Date.now()};});
+    renderer.domElement.addEventListener('pointerup',e=>{if(!down)return;const mv=Math.hypot(e.clientX-down.x,e.clientY-down.y),dt=Date.now()-down.t;down=null;if(mv>6||dt>400)return;
+      const bx=renderer.domElement.getBoundingClientRect();ptr.set((e.clientX-bx.left)/bx.width*2-1,-(e.clientY-bx.top)/bx.height*2+1);rc.setFromCamera(ptr,camera);
+      const hit=rc.intersectObjects(parts.map(p=>p.mesh),false)[0];if(!hit||!hit.face)return;
+      const part=parts.find(p=>p.mesh===hit.object),z=part&&part.zones[hit.face.a];
+      if(z&&_surfKeys(n).includes(z))applyBrush(z);});
+    _paint3D();
+    const loop=()=>{if(!_t3d)return;controls.update();renderer.render(scene,camera);_t3d.raf=requestAnimationFrame(loop);};
+    loop();
+  }catch(err){
+    console.warn('[3D] falha ao carregar',err);
+    if(seq===_t3dSeq)view.innerHTML='<div class="t3d-msg" style="color:#b91c1c">Sem 3D agora (sem internet?). Use a vista oclusal ou a lista de faces abaixo — funciona igual.</div>';
+  }
 }
 
 // ─── RECORDS (unified) ─────────────────────────────────────
