@@ -23,6 +23,8 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦷</text></svg>"/>
 <link rel="manifest" href="manifest.json"/>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
+<!-- three.js do visualizador 3D do dente (O27): só é baixado quando alguém abre o 3D no modal -->
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, signInWithCustomToken, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
@@ -1338,6 +1340,11 @@ label{font-size:11.5px;font-weight:700;color:var(--t3);display:block;margin-bott
   <div class="modal-title" id="m-tooth-t">Dente</div>
   <div style="font-size:11px;color:var(--t3);text-align:center;margin-bottom:10px">Toque numa face (na vista oclusal ou na lista) pra alternar: Pendente → Em Trat. → Concluído → limpo</div>
   <div id="tooth-zones-wrap" class="tooth-big-pair"></div>
+  <button id="tooth-3d-btn" type="button" onclick="toggleTooth3D()" style="width:100%;padding:8px;border-radius:10px;border:1.5px solid #0f3a6b;background:#fff;color:#0f3a6b;font-weight:700;cursor:pointer;margin-bottom:10px">🔄 Ver dente em 3D</button>
+  <div id="tooth-3d" style="display:none;margin-bottom:12px">
+    <div id="tooth-3d-view" style="position:relative;height:280px;border-radius:14px;background:radial-gradient(circle at 50% 40%,#ffffff,#e3edf8);border:1px solid #d3e1f1;overflow:hidden;touch-action:none"></div>
+    <div style="display:flex;justify-content:space-between;gap:8px;margin-top:4px;font-size:9.5px;color:#6a85a6"><span>Arraste pra girar · pinça/roda pra zoom</span><a href="https://sketchfab.com/DundeeDental/collections/permanent-teeth-4c0d0548c40c463c8cdceb6e0d08df7f" target="_blank" rel="noopener" style="color:#6a85a6">Modelo: Univ. de Dundee (CC BY 4.0)</a></div>
+  </div>
   <div id="tooth-surf-sec" class="tooth-sec-t">Faces</div>
   <div id="tooth-surf-list" style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px"></div>
   <div class="tooth-sec-t">Dente inteiro</div>
@@ -2368,6 +2375,7 @@ function cm(n){
   // que não bate com nenhum id real, e nada seria excluído). Ver plano de confirm()/alert().
   if(n!=='confirm'&&n!=='alertbox')EID=null;
   if(n==='audit'){_patientAuditMode=false;_patientAuditData=[];}
+  if(n==='tooth')_dispose3D();
   const idx=_modalStack.lastIndexOf(n);
   if(idx!==-1){_modalStack.splice(idx,1);_suppressPopstate=true;history.back();}
 }
@@ -3215,7 +3223,69 @@ const SURF_STATUS_LABEL={pending:'Pendente',treatment:'Em Tratamento',done:'Conc
 function _oclusalName(n){return(+String(n).slice(1))<=3?'Incisal':'Oclusal';}
 function _surfName(k,n){if(k==='O')return _oclusalName(n);if(k==='L')return Math.floor(n/10)<=2?'Palatina':'Lingual';return SURF_NAME[k]||k;}
 function _surfKeys(n){return(+String(n).slice(1))<=3?['V','D','L','M']:['V','D','L','M','O'];}
-function openToothModal(n,cid){_activeTooth=n;_activeOdonto=cid;document.getElementById('m-tooth-t').textContent=`Dente ${n} — ${TN[n]||''}`;document.getElementById('tooth-obs').value=_normTooth(currentOdonto[n]).obs;renderToothZonesEditor();om('tooth');}
+function openToothModal(n,cid){_dispose3D();_activeTooth=n;_activeOdonto=cid;document.getElementById('m-tooth-t').textContent=`Dente ${n} — ${TN[n]||''}`;document.getElementById('tooth-obs').value=_normTooth(currentOdonto[n]).obs;renderToothZonesEditor();om('tooth');}
+// ─── Dente em 3D (O27/DG08) ───────────────────────────────────────────────────────────
+// Modelos da Univ. de Dundee (CC BY 4.0, ver modelos-3d/CREDITOS.txt), um por tipo+arcada,
+// comprimidos com meshopt. Os modelos são de dentes do lado ESQUERDO do paciente (quadrantes
+// 2 e 3); nos quadrantes 1 e 4 o modelo é espelhado. three.js só é importado no 1º uso.
+let _t3d=null,_t3dSeq=0;
+const _T3D_FILE={incisor:'incisivo',canine:'canino',premolar:'premolar',molar:'molar'};
+function _dispose3D(){
+  _t3dSeq++;
+  const box=document.getElementById('tooth-3d'),btn=document.getElementById('tooth-3d-btn');
+  if(box)box.style.display='none';
+  if(btn)btn.textContent='🔄 Ver dente em 3D';
+  if(!_t3d)return;
+  cancelAnimationFrame(_t3d.raf);_t3d.ro&&_t3d.ro.disconnect();_t3d.controls.dispose();
+  _t3d.scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){[].concat(o.material).forEach(m=>{for(const k in m){if(m[k]&&m[k].isTexture)m[k].dispose()}m.dispose()})}});
+  _t3d.renderer.dispose();_t3d.renderer.domElement.remove();_t3d=null;
+}
+async function toggleTooth3D(){
+  const box=document.getElementById('tooth-3d'),view=document.getElementById('tooth-3d-view'),btn=document.getElementById('tooth-3d-btn');
+  if(box.style.display!=='none'){_dispose3D();return;}
+  const seq=++_t3dSeq,n=_activeTooth,q=+String(n)[0];
+  box.style.display='block';btn.textContent='✕ Fechar 3D';
+  view.innerHTML='<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;color:#6a85a6">Carregando modelo 3D…</div>';
+  try{
+    const [THREE,{GLTFLoader},{OrbitControls},{MeshoptDecoder}]=await Promise.all([
+      import('three'),import('three/addons/loaders/GLTFLoader.js'),
+      import('three/addons/controls/OrbitControls.js'),import('three/addons/libs/meshopt_decoder.module.js')]);
+    const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
+    const file=`modelos-3d/${_T3D_FILE[_toothType(n)]}_${q<=2?'superior':'inferior'}.glb`;
+    const gltf=await loader.loadAsync(file);
+    if(seq!==_t3dSeq)return; // modal fechado/trocado enquanto carregava
+    view.innerHTML='';
+    const w=view.clientWidth,h=view.clientHeight;
+    const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+    renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(w,h);
+    renderer.outputColorSpace=THREE.SRGBColorSpace;
+    view.appendChild(renderer.domElement);
+    const scene=new THREE.Scene();
+    scene.add(new THREE.HemisphereLight(0xffffff,0xb9c7d8,1.6));
+    const key=new THREE.DirectionalLight(0xffffff,1.6);key.position.set(2,3,4);scene.add(key);
+    const rim=new THREE.DirectionalLight(0xffffff,.6);rim.position.set(-3,-1,-2);scene.add(rim);
+    const model=gltf.scene;
+    if(q===1||q===4){model.scale.x*=-1;model.traverse(o=>{if(o.isMesh)[].concat(o.material).forEach(m=>m.side=THREE.DoubleSide)});}
+    const pivot=new THREE.Group();pivot.add(model);scene.add(pivot);
+    const bb=new THREE.Box3().setFromObject(model),c=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3());
+    model.position.sub(c);
+    const r=Math.max(sz.x,sz.y,sz.z);
+    const camera=new THREE.PerspectiveCamera(35,w/h,r/100,r*20);
+    camera.position.set(0,0,r*2.1);
+    const controls=new OrbitControls(camera,renderer.domElement);
+    controls.enableDamping=true;controls.enablePan=false;controls.minDistance=r*.9;controls.maxDistance=r*5;
+    controls.autoRotate=true;controls.autoRotateSpeed=2;
+    controls.addEventListener('start',()=>{controls.autoRotate=false});
+    const ro=new ResizeObserver(()=>{const W=view.clientWidth,H=view.clientHeight;if(!W||!H)return;renderer.setSize(W,H);camera.aspect=W/H;camera.updateProjectionMatrix();});
+    ro.observe(view);
+    _t3d={renderer,scene,camera,controls,ro,raf:0};
+    const loop=()=>{if(!_t3d)return;controls.update();renderer.render(scene,camera);_t3d.raf=requestAnimationFrame(loop);};
+    loop();
+  }catch(err){
+    console.warn('[3D] falha ao carregar',err);
+    if(seq===_t3dSeq)view.innerHTML='<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;font-size:12px;color:#b91c1c">Não foi possível carregar o 3D (sem internet?). O odontograma continua funcionando normalmente.</div>';
+  }
+}
 function renderToothZonesEditor(){
   const t=_normTooth(currentOdonto[_activeTooth]);
   document.getElementById('tooth-zones-wrap').innerHTML=`<div class="tooth-big"><div class="tooth-big-cap">Vestibular</div>${toothProfileSVG(_activeTooth,t,true)}</div><div class="tooth-big"><div class="tooth-big-cap">Oclusal — toque nas faces</div>${toothOcclusalSVG(_activeTooth,t,true)}</div>`;

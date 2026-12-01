@@ -1,0 +1,12 @@
+Modelos 3D de dentes permanentes: University of Dundee, School of Dentistry (@DundeeDental, Sketchfab)
+Coleção "Permanent Teeth": https://sketchfab.com/DundeeDental/collections/permanent-teeth-4c0d0548c40c463c8cdceb6e0d08df7f
+Licença: Creative Commons Attribution 4.0 (CC BY 4.0): uso comercial permitido, exige citar a fonte.
+Baixados em 01/12/2026 (GLB, textura 1k):
+  incisivo_superior  = Maxillary Left Central Incisor   (c8a7c2d9280d4c92bc651cfa1459866a)
+  canino_superior    = Maxillary Canine                 (bd930c9b9da14f2a9a8c9b130b0e08a2)
+  premolar_superior  = Maxillary First Premolar         (f9b48a29d34f4923b683433f030c5c70)
+  molar_superior     = Maxillary First Molar            (e719a474ef7e4bd7abec508f85f1e984)
+  incisivo_inferior  = Mandibular Left Central Incisor  (90dcbf474e5a4d97b8783b7eb2b9c4b7)
+  canino_inferior    = Mandibular Left Canine           (1082011ab5aa46bb96b2af6a02a4ec0c)
+  premolar_inferior  = Mandibular First Premolar        (935637a703dc49eb9eeec9b15a8a5c4c)
+  molar_inferior     = Mandibular First Molar           (e1c919d6603846eca873154eeededdd6)
