@@ -3225,11 +3225,12 @@ function _surfName(k,n){if(k==='O')return _oclusalName(n);if(k==='L')return Math
 function _surfKeys(n){return(+String(n).slice(1))<=3?['V','D','L','M']:['V','D','L','M','O'];}
 function openToothModal(n,cid){_dispose3D();_activeTooth=n;_activeOdonto=cid;document.getElementById('m-tooth-t').textContent=`Dente ${n} — ${TN[n]||''}`;document.getElementById('tooth-obs').value=_normTooth(currentOdonto[n]).obs;renderToothZonesEditor();om('tooth');}
 // ─── Dente em 3D (O27/DG08) ───────────────────────────────────────────────────────────
-// Modelos da Univ. de Dundee (CC BY 4.0, ver modelos-3d/CREDITOS.txt), um por tipo+arcada,
+// Modelos da Univ. de Dundee (CC BY 4.0, ver modelos-3d/CREDITOS.txt), um por posição+arcada (16),
 // comprimidos com meshopt. Os modelos são de dentes do lado ESQUERDO do paciente (quadrantes
 // 2 e 3); nos quadrantes 1 e 4 o modelo é espelhado. three.js só é importado no 1º uso.
 let _t3d=null,_t3dSeq=0;
-const _T3D_FILE={incisor:'incisivo',canine:'canino',premolar:'premolar',molar:'molar'};
+// Um modelo por posição (1 a 8) do quadrante: central, lateral, canino, 1º/2º pré-molar, 1º/2º/3º molar
+const _T3D_FILE=['','incisivo','incisivo_lateral','canino','premolar','premolar2','molar','molar2','molar3'];
 function _dispose3D(){
   _t3dSeq++;
   const box=document.getElementById('tooth-3d'),btn=document.getElementById('tooth-3d-btn');
@@ -3251,7 +3252,7 @@ async function toggleTooth3D(){
       import('three'),import('three/addons/loaders/GLTFLoader.js'),
       import('three/addons/controls/OrbitControls.js'),import('three/addons/libs/meshopt_decoder.module.js')]);
     const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
-    const file=`modelos-3d/${_T3D_FILE[_toothType(n)]}_${q<=2?'superior':'inferior'}.glb`;
+    const file=`modelos-3d/${_T3D_FILE[+String(n)[1]]}_${q<=2?'superior':'inferior'}.glb`;
     const gltf=await loader.loadAsync(file);
     if(seq!==_t3dSeq)return; // modal fechado/trocado enquanto carregava
     view.innerHTML='';
