@@ -285,52 +285,53 @@ label{font-size:11.5px;font-weight:700;color:var(--t3);display:block;margin-bott
 .agenda-month-day-num{font-size:12px;font-weight:800;color:var(--t1);width:22px;height:22px;display:flex;align-items:center;justify-content:center;margin-bottom:4px}
 .agenda-month-apt{font-size:10px;font-weight:700;border-radius:5px;padding:2px 5px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .agenda-month-more{font-size:10px;color:var(--t3);font-weight:700}
-/* Odontograma — painel "diagnóstico digital": fundo cobalto escuro com dentes com glow,
-   propositalmente destoante do resto do app (claro) pra parecer uma ferramenta à parte. */
-.odonto-wrap{background:radial-gradient(ellipse 120% 90% at 50% 0%,#132845 0%,#0a1728 55%,#060e1a 100%);border:1px solid #1e3a5f;border-radius:18px;padding:20px 16px 16px;margin-top:12px;box-shadow:0 16px 40px -18px rgba(0,20,50,.55),inset 0 1px 0 rgba(255,255,255,.03)}
-.odonto-jaw-label{text-align:center;font-family:'Sora',sans-serif;font-size:10px;font-weight:700;letter-spacing:.2em;color:#5b7fa6;margin:2px 0 10px;text-transform:uppercase}
+/* Odontograma (redesenho 30/11/2026, O26/DG07) — tema claro no padrão da ficha da Dra. Lana
+   ("Odontograma Clínico Azul Moderno"): dentes em marfim, 4 faixas por coluna (perfil superior,
+   oclusal superior | oclusal inferior, perfil inferior). Faces marcadas na vista oclusal. */
+.odonto-wrap{background:linear-gradient(180deg,#f8fbff 0%,#edf4fc 100%);border:1px solid #d3e1f1;border-radius:18px;padding:16px 14px 14px;margin-top:12px;box-shadow:0 10px 30px -18px rgba(15,58,107,.35)}
+.odonto-jaw-label{display:block;width:max-content;margin:2px auto 10px;padding:4px 14px;border-radius:999px;background:#0f3a6b;color:#fff;font-family:'Sora',sans-serif;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
 .odonto-grp-row{display:flex;gap:8px;margin-bottom:2px}
 .odonto-grp-half{display:flex;flex:1;gap:0}
-.odonto-grp{flex-shrink:0;text-align:center;font-size:7.5px;font-weight:700;letter-spacing:.05em;color:#4a6584;text-transform:uppercase;border-bottom:1px solid #2a4562;padding-bottom:4px;margin:0 1px}
+.odonto-grp{flex-shrink:0;text-align:center;font-size:7.5px;font-weight:700;letter-spacing:.05em;color:#6a85a6;text-transform:uppercase;border-bottom:1px solid #c9d8ea;padding-bottom:4px;margin:0 1px}
 .odonto-arch-row{display:flex;gap:8px;justify-content:center}
 .odonto-arch-half{display:flex;flex:1;justify-content:space-evenly}
-.odonto-midline{width:1px;flex-shrink:0;background:repeating-linear-gradient(180deg,#2a4562 0,#2a4562 3px,transparent 3px,transparent 6px)}
-.tooth{display:flex;flex-direction:column;align-items:center;cursor:pointer;border-radius:8px;padding:2px 1px;transition:transform .15s;flex:1}
-.tooth:hover{transform:translateY(-2px)}
-.tooth-num{font-size:7.5px;font-weight:700;color:#7fa8c9;margin-bottom:1px;font-variant-numeric:tabular-nums}
-.tooth-svg{width:22px;height:33px;transition:filter .15s}
-.tooth:hover .tooth-svg{filter:brightness(1.25)}
-/* Hover de superfície: traço dobra de espessura em qualquer estado; preenchimento ciano
-   translúcido só em superfície ainda sem marcação (zone-empty) — uma já marcada mantém sua
-   cor de status visível no hover, só o traço reage, pra não esconder a informação. */
-.tooth-zone-editable polygon,.tooth-zone-editable rect[onclick]{transition:stroke-width .1s,fill .1s}
-.tooth-zone-editable polygon:hover,.tooth-zone-editable rect[onclick]:hover{stroke-width:.6;cursor:pointer}
-.tooth-zone-editable .zone-empty:hover{fill:rgba(75,192,200,.3)}
-.odonto-leg{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid #1e3350}
-.odonto-li{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:600;color:#8298b3}
-/* Modal do dente herda o mesmo painel escuro do odontograma */
-#m-tooth.overlay{background:rgba(3,8,16,.72)}
-#m-tooth .modal{background:linear-gradient(180deg,#16273f,#0d1a2c);border:1px solid #26466b}
-#m-tooth .modal-title{color:#eef6ff}
-#m-tooth label{color:#7f97b3}
-#m-tooth .inp{background:#0d1a2c;border-color:#26466b;color:#eef6ff}
-#m-tooth .inp::placeholder{color:#4a6584}
-#m-tooth .btn-o{border-color:#26466b;color:#9fb3c8}
-#m-tooth .btn-o:hover{border-color:#4fc3ff;color:#4fc3ff}
-.odonto-wrap .help-ico{background:rgba(79,195,255,.15);color:#8ed3ff}
-.odonto-wrap .help-ico:hover{background:rgba(79,195,255,.28)}
-/* Celular: 16 dentes por arcada não cabem espremidos numa tela estreita sem virar impossível
-   de tocar com precisão — em vez de encolher os dentes, deixa a arcada rolar de lado, com um
-   tamanho mínimo confortável de toque (a lista de superfícies do modal, abaixo, é a alternativa
-   pra quem preferir não mirar no dente pequeno de jeito nenhum). */
+.odonto-midline{width:1.5px;flex-shrink:0;background:#0f3a6b;opacity:.5}
+.odonto-occ-sep{display:flex;justify-content:center;margin:12px 0 4px;border-top:1.5px solid rgba(15,58,107,.4)}
+.odonto-occ-sep span{margin-top:-9px;padding:2px 10px;border-radius:999px;background:#0f3a6b;color:#fff;font-size:8.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;line-height:1.5}
+.tooth{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;border-radius:8px;padding:3px 1px;transition:background .15s;flex:1}
+.tooth:hover{background:rgba(15,58,107,.07)}
+.tooth-num{font-size:8px;font-weight:800;color:#0f3a6b;font-variant-numeric:tabular-nums}
+.tooth-svg{width:22px;height:33px}
+.tooth-occ{width:22px;height:22px}
+/* Hover de face (modal): traço engrossa sempre; preenchimento azul translúcido só em face ainda
+   sem marcação — uma já marcada mantém sua cor visível. */
+.tooth-zone-editable polygon[onclick]{transition:stroke-width .1s,fill .1s;cursor:pointer}
+.tooth-zone-editable polygon[onclick]:hover{stroke-width:.7}
+.tooth-zone-editable .zone-empty:hover{fill:#38bdf8;fill-opacity:.28}
+.odonto-leg{display:flex;gap:6px 12px;justify-content:center;flex-wrap:wrap;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid #d6e2f0}
+.odonto-leg+.odonto-leg{margin-top:6px;padding-top:0;border-top:none}
+.odonto-leg-t{font-size:9.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#0f3a6b;background:#e1ebf6;border-radius:6px;padding:2px 7px}
+.odonto-li{display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:600;color:#40556e}
+.odonto-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.tooth-big-pair{display:flex;justify-content:center;align-items:center;gap:18px;margin-bottom:12px;padding:12px;border-radius:14px;background:linear-gradient(180deg,#f8fbff,#edf4fc);border:1px solid #d3e1f1}
+.tooth-big{display:flex;flex-direction:column;align-items:center;gap:4px}
+.tooth-big-cap{font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6a85a6}
+.tooth-sec-t{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#0f3a6b;margin:4px 0 6px}
+/* Celular: em vez de encolher os dentes, a arcada rola de lado com alvo de toque confortável
+   (a lista de faces do modal é a alternativa a mirar no dente pequeno). */
 @media(max-width:520px){
-  .odonto-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;padding:16px 12px 14px}
-  .odonto-grp-half,.odonto-arch-half{min-width:206px}
+  .odonto-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;padding:14px 10px 12px}
+  /* 8 dentes × 26px + 7 vãos de 2px = 222px. Com menos que isso a metade transbordava e, como a
+     fileira é centralizada, o excesso saía pelos DOIS lados — o da esquerda (dentes 18/48) ficava
+     fora do alcance da rolagem. Largura exata + alinhamento à esquerda resolvem. */
+  .odonto-grp-half,.odonto-arch-half{min-width:222px;flex-shrink:0}
   .odonto-arch-half{justify-content:flex-start;gap:2px}
-  .odonto-grp-row,.odonto-arch-row{gap:4px}
-  .tooth{padding:5px 0;min-width:26px}
+  .odonto-grp-row,.odonto-arch-row{gap:4px;justify-content:flex-start;width:max-content;margin:0 auto}
+  .tooth{padding:4px 0;min-width:26px}
   .tooth-svg{width:26px;height:39px}
+  .tooth-occ{width:26px;height:26px}
   .tooth-num{font-size:8.5px}
+  .tooth-big-pair{gap:10px}
 }
 .sk-bar-bg{height:5px;background:#f1f5f9;border-radius:3px;overflow:hidden;margin:8px 0}
 .sk-bar{height:100%;border-radius:3px;transition:width .4s}
@@ -1333,25 +1334,23 @@ label{font-size:11.5px;font-weight:700;color:var(--t3);display:block;margin-bott
   </div>
 </div></div>
 
-<div class="overlay" id="m-tooth" style="display:none" onclick="if(event.target===this)cm('tooth')"><div class="modal" onclick="event.stopPropagation()" style="max-width:340px;max-height:88vh;overflow-y:auto">
+<div class="overlay" id="m-tooth" style="display:none" onclick="if(event.target===this)cm('tooth')"><div class="modal" onclick="event.stopPropagation()" style="max-width:400px;max-height:88vh;overflow-y:auto">
   <div class="modal-title" id="m-tooth-t">Dente</div>
-  <div style="font-size:11px;color:var(--t3);text-align:center;margin-bottom:10px">Clique numa superfície (no dente ou na lista abaixo) pra alternar: Pendente → Em Trat. → Concluído → limpo</div>
-  <div id="tooth-zones-wrap" style="display:flex;justify-content:center;margin-bottom:12px"></div>
+  <div style="font-size:11px;color:var(--t3);text-align:center;margin-bottom:10px">Toque numa face (na vista oclusal ou na lista) pra alternar: Pendente → Em Trat. → Concluído → limpo</div>
+  <div id="tooth-zones-wrap" class="tooth-big-pair"></div>
+  <div id="tooth-surf-sec" class="tooth-sec-t">Faces</div>
   <div id="tooth-surf-list" style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px"></div>
-  <button id="tooth-extracted-btn" onclick="toggleToothExtracted()" style="width:100%;padding:9px;border-radius:10px;border:1.5px solid #7a2f36;background:rgba(248,113,113,.12);color:#f87171;font-weight:700;cursor:pointer;margin-bottom:8px">✕ Marcar como Extraído</button>
-  <button onclick="clearTooth()" style="width:100%;padding:8px;border-radius:10px;border:1.5px solid #26466b;background:rgba(255,255,255,.03);color:#7f97b3;font-weight:700;cursor:pointer;margin-bottom:12px">⬜ Limpar Tudo</button>
-  <div class="odonto-leg" style="margin-bottom:12px;border-top:none;padding-top:0;margin-top:0">
-    <div class="odonto-li"><div style="width:9px;height:9px;border-radius:2px;background:#fbbf24;box-shadow:0 0 6px #fbbf24aa"></div>Pendente</div>
-    <div class="odonto-li"><div style="width:9px;height:9px;border-radius:2px;background:#38bdf8;box-shadow:0 0 6px #38bdf8aa"></div>Em Trat.</div>
-    <div class="odonto-li"><div style="width:9px;height:9px;border-radius:2px;background:#34d399;box-shadow:0 0 6px #34d399aa"></div>Concluído</div>
-  </div>
-  <div style="margin-bottom:14px"><label>Observação Geral</label><input class="inp" id="tooth-obs" oninput="_updateToothObs()" placeholder="Ex: canal, coroa..."/></div>
+  <div class="tooth-sec-t">Dente inteiro</div>
+  <div id="tooth-whole-list" style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px"></div>
+  <button id="tooth-extracted-btn" onclick="toggleToothExtracted()" style="width:100%;padding:9px;border-radius:10px;border:1.5px solid #dc2626;background:#fef2f2;color:#dc2626;font-weight:700;cursor:pointer;margin-bottom:8px">✕ Marcar como Extraído</button>
+  <button onclick="clearTooth()" style="width:100%;padding:8px;border-radius:10px;border:1.5px solid #d5e0ec;background:#fff;color:#64748b;font-weight:700;cursor:pointer;margin-bottom:12px">⬜ Limpar Tudo</button>
+  <div style="margin-bottom:14px"><label>Observação Geral</label><input class="inp" id="tooth-obs" oninput="_updateToothObs()" placeholder="Ex: sensibilidade, fratura..."/></div>
   <div style="margin-bottom:14px">
-    <label>Histórico do Tratamento (por superfície)</label>
+    <label>Histórico do Tratamento (por face)</label>
     <div style="display:flex;gap:6px;margin-bottom:8px">
       <select id="tooth-log-surf" class="inp" style="flex:0 0 auto;width:112px"></select>
       <input class="inp" id="tooth-log-text" placeholder="Ex: canal iniciado, restauração feita..." style="flex:1" onkeydown="if(event.key==='Enter'){event.preventDefault();addToothLogEntry();}"/>
-      <button type="button" onclick="addToothLogEntry()" style="flex:0 0 auto;padding:0 12px;border-radius:8px;border:1.5px solid #26466b;background:rgba(79,195,255,.12);color:#8ed3ff;font-weight:700;cursor:pointer">+</button>
+      <button type="button" onclick="addToothLogEntry()" style="flex:0 0 auto;padding:0 12px;border-radius:8px;border:1.5px solid #0f3a6b;background:#0f3a6b;color:#fff;font-weight:700;cursor:pointer">+</button>
     </div>
     <div id="tooth-log-list"></div>
   </div>
@@ -2278,7 +2277,7 @@ function closeSidebarMobile(){
 const HELP_TEXT={
   rentLoss:'Esse alerta aparece quando, num mesmo dia, o valor pago em aluguel foi maior do que o total recebido dos pacientes atendidos naquele dia — ou seja, olhando só o aluguel, o dia "deu prejuízo". Ajuda a perceber rápido se algum período está compensando ou não.',
   deletionLog:'Toda vez que alguém exclui um registro no sistema (paciente, agendamento, orçamento, etc.), fica guardado aqui quem excluiu, quando, e uma cópia completa do que foi apagado — mesmo que a exclusão em si só possa ser feita pelo Administrador. Serve como histórico de segurança.',
-  odontogram:'Mapa dos 32 dentes. Clique num dente pra abrir o desenho grande, dividido em 5 superfícies (Mesial, Distal, Vestibular, Lingual e Oclusal/Incisal) — clique em cada superfície pra marcar o que foi feito nela (Pendente, Em Tratamento ou Concluído). Se o dente foi extraído, use o botão "Marcar como Extraído" em vez de marcar as superfícies. O odontograma do prontuário do paciente junta o que foi marcado em todos os atendimentos dele.'
+  odontogram:'Mapa dos 32 dentes, cada um em duas vistas: de perfil (vestibular) e de cima (oclusal). Clique num dente pra abrir o desenho grande. Na vista oclusal, toque em cada face (Vestibular, Lingual/Palatina, Mesial, Distal, Oclusal/Incisal) pra marcar o estágio (Pendente, Em Tratamento, Concluído) e escolha o tipo de achado na lista (Cárie, Restauração, Obturação, Outros). Achados do dente inteiro (Tratamento Endodôntico, Coroa, Prótese, Implante) e a Extração ficam na seção "Dente inteiro". O odontograma do prontuário junta o que foi marcado em todos os atendimentos do paciente.'
 };
 function openHelp(key,btn){
   const pop=document.getElementById('help-popover');
@@ -2991,10 +2990,16 @@ const ZONE_CYCLE=['','pending','treatment','done'];
 // própria por tipo (cárie/restauração sólidas, implante tracejado — combinação escolhida com
 // o usuário em 30/08/2026); o estágio, quando um tipo está definido, aparece como um pontinho
 // no canto da superfície em vez de tomar a superfície inteira.
+// 30/11/2026 (O26/DG07): achados de FACE passaram a ser Cárie, Restauração, Obturação e Outros
+// (legenda da ficha da Dra. Lana). Implante virou achado de DENTE INTEIRO (TOOTH_FINDING, mais
+// abaixo); fica aqui como `legacy` só pra continuar pintando superfície que já tinha sido marcada
+// assim antes — não aparece mais como opção nova no seletor nem na legenda.
 const FINDING_TYPE={
   cavity:{label:'Cárie',color:'#ef4444',dash:null},
   restoration:{label:'Restauração',color:'#3b82f6',dash:null},
-  implant:{label:'Implante',color:'#22c55e',dash:'0.8 0.6'}
+  obturation:{label:'Obturação',color:'#1e3a8a',dash:null,pattern:'wave'},
+  other:{label:'Outros',color:'#7c3aed',dash:null},
+  implant:{label:'Implante',color:'#22c55e',dash:'0.8 0.6',legacy:true}
 };
 const UL=[18,17,16,15,14,13,12,11],UR=[21,22,23,24,25,26,27,28],LL=[48,47,46,45,44,43,42,41],LR=[31,32,33,34,35,36,37,38];
 // Normaliza o valor de uma superfície — pode ser string antiga (só estágio, ex: "pending") ou
@@ -3008,12 +3013,14 @@ function _normSurf(v){
 }
 // Dado antigo (um status só por dente inteiro) continua funcionando: normalizado na leitura,
 // pinta as 5 superfícies com a mesma cor que já tinha. Nunca precisou de migração no storage.
+// `whole` (achados do dente inteiro, 30/11/2026) é opcional: dado antigo sem ele vira {}.
 function _normTooth(entry){
-  if(!entry)return{surfaces:{},extracted:false,obs:'',log:[]};
-  if(entry.surfaces||entry.extracted!==undefined)return{surfaces:entry.surfaces||{},extracted:!!entry.extracted,obs:entry.obs||'',log:Array.isArray(entry.log)?entry.log:[]};
-  if(entry.status==='extracted')return{surfaces:{},extracted:true,obs:entry.obs||'',log:Array.isArray(entry.log)?entry.log:[]};
-  if(entry.status)return{surfaces:{M:entry.status,D:entry.status,V:entry.status,L:entry.status,O:entry.status},extracted:false,obs:entry.obs||'',log:Array.isArray(entry.log)?entry.log:[]};
-  return{surfaces:{},extracted:false,obs:entry.obs||'',log:Array.isArray(entry.log)?entry.log:[]};
+  if(!entry)return{surfaces:{},extracted:false,obs:'',log:[],whole:{}};
+  const obs=entry.obs||'',log=Array.isArray(entry.log)?entry.log:[],whole=entry.whole&&typeof entry.whole==='object'?{...entry.whole}:{};
+  if(entry.surfaces||entry.extracted!==undefined)return{surfaces:entry.surfaces||{},extracted:!!entry.extracted,obs,log,whole};
+  if(entry.status==='extracted')return{surfaces:{},extracted:true,obs,log,whole};
+  if(entry.status)return{surfaces:{M:entry.status,D:entry.status,V:entry.status,L:entry.status,O:entry.status},extracted:false,obs,log,whole};
+  return{surfaces:{},extracted:false,obs,log,whole};
 }
 // Anatomia por tipo E arcada — um único contorno contínuo por dente (coroa cuspidada + raiz),
 // seguindo a referência: molar superior com 3 raízes (trifurcado), molar inferior com 2, pré-molar
@@ -3042,145 +3049,220 @@ const ROOT_LINES={
   incisorL:['M12,13 Q12.3,19 12,25']
 };
 const STATUS_PRIORITY=['done','treatment','pending'];
-// Posição do pontinho de estágio dentro de cada zona (média dos vértices do polígono/retângulo
-// daquela zona nas duas topologias abaixo) — só aparece quando a zona tem tipo E estágio
-// definidos (ver zoneDot() em toothZonesSVG).
-const ZONE_DOT_5={V:[12,5.75],D:[16,8.4],L:[12,11],M:[8,8.4],O:[12,8.5]};
-const ZONE_DOT_4={V:[12,5.75],D:[16,8.25],L:[12,10.75],M:[8,8.25]};
-function _toothKey(n){
-  const m=+String(n).slice(1),upper=Math.floor(n/10)<=2;
-  const type=m<=2?'incisor':m===3?'canine':m<=5?'premolar':'molar';
-  return type+(upper?'U':'L');
-}
-function toothZonesSVG(n,zones,extracted,editable){
-  const key=_toothKey(n),m=+String(n).slice(1),isMolarPremolar=m>=4,isAnterior=m<=2,is4Zone=m<=3,oLbl=m<=3?'I':'O',sizeAttr=editable?' style="width:120px;height:170px"':'';
-  const tooth=TOOTH_SHAPE[key],cid='tc'+n+(editable?'b':'s'),gid='tg'+n+(editable?'b':'s');
-  const activeStatus=zones?STATUS_PRIORITY.find(s=>Object.values(zones).some(v=>_normSurf(v).stage===s)):null;
-  const glowColor=activeStatus?TC[activeStatus]:'#e8dcc0';
-  const glowOp=activeStatus?(editable?.9:.65):(editable?.28:.14);
+// Achados de DENTE INTEIRO (odontograma novo, O26/DG07 — 30/11/2026). Ficam em
+// entry.whole = {tipo: estágio}: a chave existir = achado marcado, o valor é o estágio
+// ('' = sem estágio). Aparecem na vista de perfil; os achados de FACE (FINDING_TYPE) aparecem
+// na vista oclusal. Extração continua sendo entry.extracted (como sempre foi).
+const TOOTH_FINDING={
+  endo:{label:'Trat. Endodôntico',color:'#2563eb'},
+  crown:{label:'Coroa',color:'#1d4ed8'},
+  prosthesis:{label:'Prótese',color:'#16a34a'},
+  implant:{label:'Implante',color:'#22c55e'}
+};
+function _toothType(n){const m=+String(n).slice(1);return m<=2?'incisor':m===3?'canine':m<=5?'premolar':'molar';}
+function _toothKey(n){return _toothType(n)+(Math.floor(n/10)<=2?'U':'L');}
+function _wholeStage(w){return STATUS_PRIORITY.find(s=>Object.values(w||{}).includes(s))||null;}
+
+// ── Vista de perfil (vestibular) — mesmo contorno anatômico de TOOTH_SHAPE, agora em marfim
+// sobre fundo claro. Arcada superior desenhada de raiz pra cima (coroa virada pro plano oclusal),
+// igual à ficha de referência. Mostra só achados de dente inteiro.
+function toothProfileSVG(n,t,big){
+  const key=_toothKey(n),m=+String(n).slice(1),upper=Math.floor(n/10)<=2,isAnterior=m<=2;
+  const tooth=TOOTH_SHAPE[key],gid='tp'+n+(big?'b':'s'),w=t.whole||{},has=k=>w[k]!==undefined;
+  const sz=big?' style="width:86px;height:122px"':'';
+  const flip=upper?' transform="translate(0,34) scale(1,-1)"':'';
   const defs=`<defs>
-    <clipPath id="${cid}"><path d="${tooth}"/></clipPath>
-    <linearGradient id="${gid}base" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffdf8"/><stop offset=".32" stop-color="#f6eeda"/><stop offset=".62" stop-color="#e3d3ac"/><stop offset="1" stop-color="#b9a274"/></linearGradient>
-    <radialGradient id="${gid}spec" cx="33%" cy="14%" r="45%"><stop offset="0" stop-color="#ffffff" stop-opacity=".9"/><stop offset=".45" stop-color="#ffffff" stop-opacity=".22"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
-    <linearGradient id="${gid}rootsh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2011" stop-opacity="0"/><stop offset=".38" stop-color="#2b2011" stop-opacity="0"/><stop offset=".62" stop-color="#2b2011" stop-opacity=".22"/><stop offset="1" stop-color="#170f07" stop-opacity=".52"/></linearGradient>
-    <linearGradient id="${gid}incisal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9c3d6" stop-opacity=".55"/><stop offset=".55" stop-color="#a9c3d6" stop-opacity=".12"/><stop offset="1" stop-color="#a9c3d6" stop-opacity="0"/></linearGradient>
-    <filter id="${gid}glow" x="-90%" y="-90%" width="280%" height="280%"><feGaussianBlur stdDeviation="${editable?1.8:1}"/></filter>
+    <clipPath id="${gid}c"><path d="${tooth}"/></clipPath>
+    <clipPath id="${gid}cr"><rect x="0" y="0" width="24" height="12.6"/></clipPath>
+    <linearGradient id="${gid}base" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffdf8"/><stop offset=".35" stop-color="#f7efdc"/><stop offset=".7" stop-color="#e6d6b0"/><stop offset="1" stop-color="#c4ad7e"/></linearGradient>
+    <radialGradient id="${gid}spec" cx="33%" cy="14%" r="45%"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".45" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="${gid}rootsh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a4523" stop-opacity="0"/><stop offset=".4" stop-color="#5a4523" stop-opacity="0"/><stop offset="1" stop-color="#5a4523" stop-opacity=".3"/></linearGradient>
+    <linearGradient id="${gid}inc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8cde0" stop-opacity=".55"/><stop offset=".55" stop-color="#b8cde0" stop-opacity=".1"/><stop offset="1" stop-color="#b8cde0" stop-opacity="0"/></linearGradient>
   </defs>`;
-  if(extracted)return`<svg class="tooth-svg" viewBox="0 0 24 34"${sizeAttr}>${defs}
-    <path d="${tooth}" fill="#16283e" stroke="#33587e" stroke-width="0.8" stroke-dasharray="1.6 1.4" opacity=".4"/>
-    <path d="M7.2,4.8 L16.8,12 M16.8,4.8 L7.2,12" stroke="#f87171" stroke-width="2.4" stroke-linecap="round" filter="url(#${gid}glow)" opacity=".8"/>
-    <path d="M7.2,4.8 L16.8,12 M16.8,4.8 L7.2,12" stroke="#fecaca" stroke-width="1" stroke-linecap="round"/>
-  </svg>`;
-  const surf=k=>_normSurf(zones?.[k]);
-  const zoneEmpty=k=>{const s=surf(k);return!s.type&&!s.stage;};
+  const rootLines=(ROOT_LINES[key]||[]).map(d=>`<path d="${d}" fill="none" stroke="#7a6238" stroke-width="0.4" stroke-linecap="round" opacity=".35"/>`).join('');
+  const natural=`<path d="${tooth}" fill="url(#${gid}base)"/>
+    <g clip-path="url(#${gid}c)" pointer-events="none">
+      <path d="${tooth}" fill="url(#${gid}rootsh)"/>${rootLines}
+      ${isAnterior?`<path d="${tooth}" fill="url(#${gid}inc)"/>`:''}
+      <path d="${tooth}" fill="url(#${gid}spec)"/>
+      <path d="M6.5,2.5 Q5,10 7,15" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".45"/>
+    </g>`;
+  const outline=crownOnly=>`<path d="${tooth}" fill="none" stroke="#a88a55" stroke-width="0.45"${crownOnly?` clip-path="url(#${gid}cr)"`:''}/>`;
+  const gone=t.extracted&&!has('implant');
+  let body;
+  if(has('implant')){
+    // Implante: só a coroa natural + parafuso no lugar da raiz.
+    let threads='';for(let y=14.5;y<=25;y+=2)threads+=`M10.3,${y} L13.7,${y+0.7} `;
+    body=`<g clip-path="url(#${gid}cr)">${natural}</g>${outline(true)}
+      <path d="M10.2,12.8 L13.8,12.8 L13.4,26.5 Q12,29 10.6,26.5 Z" fill="#dfe5ec" stroke="${TOOTH_FINDING.implant.color}" stroke-width="0.55"/>
+      <path d="${threads}" stroke="#7b8794" stroke-width="0.35" fill="none"/>`;
+  }else if(gone){
+    body=`<path d="${tooth}" fill="#e7edf4" stroke="#9fb1c5" stroke-width="0.6" stroke-dasharray="1.4 1.2" opacity=".7"/>`;
+  }else body=`<path d="${tooth}" fill="#0f3a6b" opacity=".07" transform="translate(.6,.8)"/>${natural}${outline(false)}`;
+  if(has('endo')&&!has('implant')&&!gone){const c=TOOTH_FINDING.endo.color;body+=`<g clip-path="url(#${gid}c)"><ellipse cx="12" cy="9.6" rx="2.3" ry="1.5" fill="${c}" opacity=".75"/>${(ROOT_LINES[key]||[]).map(d=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="1.1" stroke-linecap="round" opacity=".85"/>`).join('')}</g>`;}
+  if(has('crown')&&!gone){const c=TOOTH_FINDING.crown.color;body+=`<g clip-path="url(#${gid}c)"><rect x="0" y="0" width="24" height="12.6" fill="${c}" opacity=".2"/></g><path d="${tooth}" fill="none" stroke="${c}" stroke-width="1.1" clip-path="url(#${gid}cr)"/>`;}
+  if(has('prosthesis'))body+=`<ellipse cx="12" cy="17" rx="11.3" ry="16.3" fill="none" stroke="${TOOTH_FINDING.prosthesis.color}" stroke-width="0.7" stroke-dasharray="1.6 1.2"/>`;
+  const cy=upper?27:7;
+  const x=gone?`<path d="M7,${cy-5} L17,${cy+5} M17,${cy-5} L7,${cy+5}" stroke="#dc2626" stroke-width="2" stroke-linecap="round"/>`:'';
+  const st=_wholeStage(w);
+  const dot=st?`<circle cx="20.6" cy="${upper?31.2:2.8}" r="1.7" fill="${TC[st]}" stroke="#fff" stroke-width=".5"/>`:'';
+  return`<svg class="tooth-svg" viewBox="0 0 24 34"${sz}>${defs}<g${flip}>${body}</g>${x}${dot}</svg>`;
+}
+
+// ── Vista oclusal — onde as faces são marcadas. Desenhada com V em cima, L embaixo, M à
+// direita e D à esquerda (quadrante 1) e espelhada pros outros quadrantes, pra que a face
+// Mesial fique sempre virada pra linha média e a Vestibular sempre pra fora da boca (padrão
+// clínico). As chaves gravadas (M/D/V/L/O) não mudam — só a posição no desenho.
+const OCC_SHAPE={
+  molar:'M5,3.5 Q12,2 19,3.5 Q21.6,4.2 21.2,7.5 Q22,12 21.2,16.5 Q21.6,19.8 19,20.5 Q12,22 5,20.5 Q2.4,19.8 2.8,16.5 Q2,12 2.8,7.5 Q2.4,4.2 5,3.5 Z',
+  premolar:'M12,2.6 Q18.6,3 19.2,8.5 Q19.8,12 19.2,15.5 Q18.6,21 12,21.4 Q5.4,21 4.8,15.5 Q4.2,12 4.8,8.5 Q5.4,3 12,2.6 Z',
+  canine:'M12,3.2 Q16.8,4.6 18.6,9.6 Q19.6,12.6 17.6,16.2 Q15.2,20.4 12,20.8 Q8.8,20.4 6.4,16.2 Q4.4,12.6 5.4,9.6 Q7.2,4.6 12,3.2 Z',
+  incisor:'M3.6,10 Q12,4.2 20.4,10 Q21.4,12.6 19.4,15.2 Q12,19 4.6,15.2 Q2.6,12.6 3.6,10 Z'
+};
+const OCC_GROOVE={
+  molar:'M6.5,12.3 Q9,11 12,12 Q15,13 17.5,11.7 M12,12 L10.4,7.6 M12,12 L13.6,16.4 M9,11.6 L7.6,15.6 M15,12.4 L16.4,8.4',
+  premolar:'M7.5,12.2 Q12,10.8 16.5,12.2 M8.6,11.8 L7.6,9.6 M15.4,11.8 L16.4,14.4',
+  canine:'M5.8,11.4 L12,9.8 L18.2,11.4 M12,9.8 L12,14.5',
+  incisor:'M5.4,11.6 Q12,9.6 18.6,11.6'
+};
+const OCC_ZONES5={V:'0,0 24,0 15.5,8.5 8.5,8.5',M:'24,0 24,24 15.5,15.5 15.5,8.5',L:'0,24 24,24 15.5,15.5 8.5,15.5',D:'0,0 0,24 8.5,15.5 8.5,8.5',O:'8.5,8.5 15.5,8.5 15.5,15.5 8.5,15.5'};
+const OCC_ZONES4={V:'0,0 24,0 12,12',M:'24,0 24,24 12,12',L:'0,24 24,24 12,12',D:'0,0 0,24 12,12'};
+const OCC_DOT5={V:[12,5],M:[19,12],L:[12,19],D:[5,12],O:[12,12]};
+const OCC_DOT4={V:[12,7],M:[17.5,12],L:[12,17],D:[6.5,12]};
+function _occXform(n){
+  const q=Math.floor(n/10),mx=q===2||q===3,fy=q===3||q===4;
+  return{attr:mx||fy?` transform="translate(${mx?24:0},${fy?24:0}) scale(${mx?-1:1},${fy?-1:1})"`:'',pt:(x,y)=>[mx?24-x:x,fy?24-y:y]};
+}
+function toothOcclusalSVG(n,t,editable){
+  const type=_toothType(n),m=+String(n).slice(1),is4=m<=3,upper=Math.floor(n/10)<=2;
+  const shape=OCC_SHAPE[type],gid='to'+n+(editable?'b':'s'),X=_occXform(n),w=t.whole||{},has=k=>w[k]!==undefined;
+  const sz=editable?' style="width:150px;height:150px"':'';
+  const zones=is4?OCC_ZONES4:OCC_ZONES5,dots=is4?OCC_DOT4:OCC_DOT5,keys=Object.keys(zones);
+  const defs=`<defs><clipPath id="${gid}c"><path d="${shape}"/></clipPath>
+    <radialGradient id="${gid}base" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="#fffdf7"/><stop offset=".6" stop-color="#f3e8cf"/><stop offset="1" stop-color="#d2bd90"/></radialGradient>
+    <pattern id="${gid}wave" patternUnits="userSpaceOnUse" width="3" height="2.2"><path d="M0,1.1 Q.75,0 1.5,1.1 T3,1.1" fill="none" stroke="#fff" stroke-width=".35"/></pattern></defs>`;
+  if(t.extracted&&!has('implant'))return`<svg class="tooth-occ" viewBox="0 0 24 24"${sz}>${defs}<g${X.attr}><path d="${shape}" fill="#e7edf4" stroke="#9fb1c5" stroke-width=".6" stroke-dasharray="1.4 1.2" opacity=".7"/></g><path d="M6.5,6.5 L17.5,17.5 M17.5,6.5 L6.5,17.5" stroke="#dc2626" stroke-width="2" stroke-linecap="round"/></svg>`;
+  const surf=k=>_normSurf(t.surfaces?.[k]);
   const click=k=>editable?` onclick="event.stopPropagation();cycleZone('${k}')"`:'';
-  const lbl=(x,y,t)=>editable?`<text x="${x}" y="${y}" font-size="2.6" fill="#0d3854" text-anchor="middle" pointer-events="none" font-weight="700" opacity=".8">${t}</text>`:'';
-  // Tipo (cárie/restauração/implante) manda na cor da zona inteira; sem tipo, cai no
-  // comportamento de sempre (cor do estágio, ou marfim se nem isso). O pontinho de estágio
-  // (zoneDot) só aparece por cima quando os dois — tipo E estágio — estão definidos.
-  const zoneFill=k=>{const s=surf(k);if(s.type)return`fill="${FINDING_TYPE[s.type].color}" fill-opacity="${FINDING_TYPE[s.type].dash?'.35':'.92'}"`;if(s.stage)return`fill="${TC[s.stage]}"`;return`fill="url(#${gid}base)"`;};
-  const zoneBorder=k=>{const s=surf(k);const ft=s.type&&FINDING_TYPE[s.type];if(ft)return` stroke="${ft.color}" stroke-width="0.32" stroke-opacity=".95"${ft.dash?` stroke-dasharray="${ft.dash}"`:''}`;return' stroke="#4bc0c8" stroke-width="0.28" stroke-opacity=".8"';};
-  const zoneCls=k=>editable&&zoneEmpty(k)?' class="zone-empty"':'';
-  const zoneDot=k=>{const s=surf(k);if(!s.type||!s.stage)return'';const[dx,dy]=(is4Zone?ZONE_DOT_4:ZONE_DOT_5)[k];return`<circle cx="${dx}" cy="${dy}" r=".55" fill="${TC[s.stage]}" stroke="#0b132b" stroke-width=".15" pointer-events="none"/>`;};
-  // Sulcos radiculares (textura de cemento — tom quente, não mais azul-hologram) e, em
-  // molar/pré-molar, fissura oclusal ramificada; em incisivo, 3 lóbulos de desenvolvimento
-  // (ondulações verticais sutis na face vestibular). pointer-events:none em tudo isso pra não
-  // atrapalhar o clique nas zonas por baixo.
-  const rootLines=(ROOT_LINES[key]||[]).map(d=>`<path d="${d}" fill="none" stroke="#4a3c22" stroke-width="0.4" stroke-linecap="round" opacity=".4" pointer-events="none"/>`).join('');
-  const occlusalGroove=isMolarPremolar?`<path d="M8.6,8 Q10,7.2 10.6,7.7 Q12,8.6 13.4,7.7 Q14,7.2 15.4,8 M12,7.3 L12,9.7 M10.4,9.3 Q12,10 13.6,9.3" fill="none" stroke="#4a3c22" stroke-width="0.32" stroke-linecap="round" opacity=".4" pointer-events="none"/>`:'';
-  const incisorLobes=isAnterior?`<path d="M9,3 Q8.6,7 9,10.5 M12,2.3 Q11.7,7 12,11.5 M15,3 Q15.4,7 15,10.5" fill="none" stroke="#ffffff" stroke-width="0.3" stroke-linecap="round" opacity=".28" pointer-events="none"/>
-    <path d="M8,2.6 Q12,2.1 16,2.6 M7.5,4.6 Q12,4 16.5,4.6" fill="none" stroke="#ffffff" stroke-width="0.18" opacity=".14" pointer-events="none"/>`:'';
-  // Translucidez incisal: só na ponta de corte dos incisivos (halo acinzentado-azulado),
-  // não faz sentido em molar/canino/pré-molar (borda oclusal/cúspide não é fina o bastante
-  // pra "passar luz" visualmente nesse traço).
-  const incisalTint=isAnterior?`<path d="${tooth}" fill="url(#${gid}incisal)" pointer-events="none"/>`:'';
-  return`<svg class="tooth-svg${editable?' tooth-zone-editable':''}" viewBox="0 0 24 34"${sizeAttr}>${defs}
-    <path d="${tooth}" fill="${glowColor}" opacity="${glowOp}" filter="url(#${gid}glow)"/>
-    <path d="${tooth}" fill="url(#${gid}base)"/>
-    <g clip-path="url(#${cid})">
-      ${is4Zone?`<polygon points="6,4.5 18,4.5 12,8.25" ${zoneFill('V')}${zoneBorder('V')}${click('V')}${zoneCls('V')}/>
-      <polygon points="18,4.5 18,12 12,8.25" ${zoneFill('D')}${zoneBorder('D')}${click('D')}${zoneCls('D')}/>
-      <polygon points="18,12 6,12 12,8.25" ${zoneFill('L')}${zoneBorder('L')}${click('L')}${zoneCls('L')}/>
-      <polygon points="6,12 6,4.5 12,8.25" ${zoneFill('M')}${zoneBorder('M')}${click('M')}${zoneCls('M')}/>
-      ${zoneDot('V')}${zoneDot('D')}${zoneDot('L')}${zoneDot('M')}`:`<polygon points="6,4.5 18,4.5 14,7 10,7" ${zoneFill('V')}${zoneBorder('V')}${click('V')}${zoneCls('V')}/>
-      <polygon points="18,4.5 18,12 14,10 14,7" ${zoneFill('D')}${zoneBorder('D')}${click('D')}${zoneCls('D')}/>
-      <polygon points="18,12 6,12 10,10 14,10" ${zoneFill('L')}${zoneBorder('L')}${click('L')}${zoneCls('L')}/>
-      <polygon points="6,12 6,4.5 10,7 10,10" ${zoneFill('M')}${zoneBorder('M')}${click('M')}${zoneCls('M')}/>
-      <rect x="10" y="7" width="4" height="3" ${zoneFill('O')}${zoneBorder('O')}${click('O')}${zoneCls('O')}/>
-      ${zoneDot('V')}${zoneDot('D')}${zoneDot('L')}${zoneDot('M')}${zoneDot('O')}`}
-      ${occlusalGroove}
-      ${incisorLobes}
-      <path d="${tooth}" fill="url(#${gid}rootsh)" pointer-events="none"/>
-      ${rootLines}
-      ${incisalTint}
-      <path d="${tooth}" fill="url(#${gid}spec)" pointer-events="none"/>
-      <path d="M6.5,2.5 Q5,10 7,15" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" opacity=".25" pointer-events="none"/>
-    </g>
-    ${is4Zone?`${lbl(12,5.9,'V')}${lbl(16,8.6,'D')}${lbl(12,10.9,'L')}${lbl(8,8.6,'M')}`:`${lbl(12,6.1,'V')}${lbl(16.4,9.3,'D')}${lbl(12,11.4,'L')}${lbl(7.6,9.3,'M')}${lbl(12,9.6,oLbl)}`}
-    <path d="${tooth}" fill="none" stroke="#4bc0c8" stroke-width="0.55" opacity=".9"/>
-  </svg>`;
+  const cls=k=>{const s=surf(k);return editable&&!s.type&&!s.stage?' class="zone-empty"':'';};
+  const fill=k=>{const s=surf(k),ft=s.type&&FINDING_TYPE[s.type];if(ft)return`fill="${ft.color}" fill-opacity="${ft.dash?'.35':'.9'}"`;if(s.stage)return`fill="${TC[s.stage]}" fill-opacity=".9"`;return'fill="#fff" fill-opacity="0"';};
+  const border=k=>{const s=surf(k),ft=s.type&&FINDING_TYPE[s.type];return ft&&ft.dash?` stroke="${ft.color}" stroke-width=".45" stroke-dasharray="${ft.dash}"`:' stroke="#b39864" stroke-width=".3" stroke-opacity=".75"';};
+  const zoneEls=keys.map(k=>`<polygon points="${zones[k]}" ${fill(k)}${border(k)}${click(k)}${cls(k)}/>`).join('');
+  const patEls=keys.filter(k=>FINDING_TYPE[surf(k).type]?.pattern).map(k=>`<polygon points="${zones[k]}" fill="url(#${gid}wave)" pointer-events="none"/>`).join('');
+  let over='';
+  if(has('crown'))over+=`<path d="${shape}" fill="none" stroke="${TOOTH_FINDING.crown.color}" stroke-width="1.3"/>`;
+  if(has('prosthesis'))over+=`<path d="${shape}" fill="none" stroke="${TOOTH_FINDING.prosthesis.color}" stroke-width=".7" stroke-dasharray="1.6 1.2" transform="translate(12,12) scale(1.1) translate(-12,-12)"/>`;
+  if(has('implant'))over+=`<circle cx="12" cy="12" r="2.4" fill="#dfe5ec" stroke="${TOOTH_FINDING.implant.color}" stroke-width=".6" pointer-events="none"/><path d="M10.6,12 L13.4,12 M12,10.6 L12,13.4" stroke="#7b8794" stroke-width=".4" pointer-events="none"/>`;
+  else if(has('endo'))over+=`<circle cx="12" cy="12" r="1.5" fill="${TOOTH_FINDING.endo.color}" opacity=".85" pointer-events="none"/>`;
+  const lblOf=k=>k==='O'?'O':(k==='L'&&upper?'P':k);
+  const labels=editable?keys.map(k=>{const[x,y]=X.pt(...dots[k]);return`<text x="${x}" y="${y+1}" font-size="2.8" fill="#0f3a6b" text-anchor="middle" font-weight="800" pointer-events="none" opacity=".85">${lblOf(k)}</text>`;}).join(''):'';
+  const dotEls=keys.map(k=>{const s=surf(k);if(!s.type||!s.stage)return'';let[x,y]=X.pt(...dots[k]);if(editable)y+=2.6;return`<circle cx="${x}" cy="${y}" r="${editable?.9:1.2}" fill="${TC[s.stage]}" stroke="#fff" stroke-width=".35" pointer-events="none"/>`;}).join('');
+  return`<svg class="tooth-occ${editable?' tooth-zone-editable':''}" viewBox="0 0 24 24"${sz}>${defs}
+    <g${X.attr}>
+      <path d="${shape}" fill="#0f3a6b" opacity=".07" transform="translate(.5,.7)"/>
+      <path d="${shape}" fill="url(#${gid}base)"/>
+      <g clip-path="url(#${gid}c)">${zoneEls}${patEls}
+        <path d="${OCC_GROOVE[type]}" fill="none" stroke="#8a6d3d" stroke-width=".35" stroke-linecap="round" opacity=".5" pointer-events="none"/>
+      </g>
+      <path d="${shape}" fill="none" stroke="#a88a55" stroke-width=".45" pointer-events="none"/>
+      ${over}
+    </g>${dotEls}${labels}</svg>`;
 }
 function _odontoGroupRow(topBorder){
-  const b=topBorder?';border-bottom:none;border-top:1px solid #2a4562;padding:4px 0 0':'';
+  const b=topBorder?';border-bottom:none;border-top:1px solid #c9d8ea;padding:4px 0 0':'';
   const half=(a,b2,c,d)=>`<div class="odonto-grp-half"><div class="odonto-grp" style="flex:${a}${b}">Molar</div><div class="odonto-grp" style="flex:${b2}${b}">Pré-molar</div><div class="odonto-grp" style="flex:${c}${b}">Canino</div><div class="odonto-grp" style="flex:${d}${b}">Incisivo</div></div>`;
   return`<div class="odonto-grp-row">${half(3,2,1,2)}<div style="width:1px"></div><div class="odonto-grp-half"><div class="odonto-grp" style="flex:2${b}">Incisivo</div><div class="odonto-grp" style="flex:1${b}">Canino</div><div class="odonto-grp" style="flex:2${b}">Pré-molar</div><div class="odonto-grp" style="flex:3${b}">Molar</div></div></div>`;
 }
+// Ícone de legenda (14px) por tipo — mesmo símbolo usado na ficha de referência.
+function _legIco(id,c){
+  const s=inner=>`<svg viewBox="0 0 14 14" width="14" height="14" style="flex-shrink:0">${inner}</svg>`;
+  switch(id){
+    case'obturation':return s(`<rect x="1.5" y="1.5" width="11" height="11" rx="2" fill="${c}"/><path d="M3,7 Q4.5,5 6,7 T9,7 T12,7" fill="none" stroke="#fff" stroke-width="1.2"/>`);
+    case'endo':return s(`<rect x="1.5" y="1.5" width="11" height="11" rx="2" fill="#fff" stroke="${c}" stroke-width="1.3"/><path d="M2,9 L9,2 M2,13 L13,2 M6,13 L13,6" stroke="${c}" stroke-width="1.1"/>`);
+    case'crown':return s(`<path d="M7,2 L12.5,12 L1.5,12 Z" fill="none" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/>`);
+    case'prosthesis':return s(`<circle cx="7" cy="7" r="5.3" fill="none" stroke="${c}" stroke-width="1.5" stroke-dasharray="2.2 1.6"/>`);
+    case'implant':return s(`<path d="M5,2 L9,2 L8.6,11 Q7,13.5 5.4,11 Z" fill="#dfe5ec" stroke="${c}" stroke-width="1.1"/><path d="M5,5 L9,5.8 M5,8 L9,8.8" stroke="#7b8794" stroke-width=".9"/>`);
+    case'extracted':return s(`<path d="M2.5,2.5 L11.5,11.5 M11.5,2.5 L2.5,11.5" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/>`);
+    default:return s(`<rect x="1.5" y="1.5" width="11" height="11" rx="2" fill="${c}"${FINDING_TYPE[id]?.dash?` fill-opacity=".35" stroke="${c}" stroke-dasharray="2 1.4"`:''}/>`);
+  }
+}
+function _odontoLegendHTML(){
+  const surf=Object.entries(FINDING_TYPE).filter(([,f])=>!f.legacy).map(([id,f])=>`<div class="odonto-li">${_legIco(id,f.color)}${f.label}</div>`).join('');
+  const whole=Object.entries(TOOTH_FINDING).map(([id,f])=>`<div class="odonto-li">${_legIco(id,f.color)}${f.label}</div>`).join('');
+  const stage=[['pending','Pendente'],['treatment','Em Trat.'],['done','Concluído']].map(([k,l])=>`<div class="odonto-li"><span class="odonto-dot" style="background:${TC[k]}"></span>${l}</div>`).join('');
+  return`<div class="odonto-leg"><span class="odonto-leg-t">Faces</span>${surf}</div>
+    <div class="odonto-leg"><span class="odonto-leg-t">Dente inteiro</span>${whole}<div class="odonto-li">${_legIco('extracted','#dc2626')}Extração</div></div>
+    <div class="odonto-leg"><span class="odonto-leg-t">Estágio</span>${stage}<div class="odonto-li" style="color:#7b8da3;font-weight:500">V vestibular · L/P lingual/palatina · M mesial · D distal · O oclusal/incisal</div></div>`;
+}
 function buildOdonto(cid,odo){
   const w=document.getElementById(cid);if(!w)return;
-  const row=nums=>nums.map(n=>{const t=_normTooth(odo[n]);
-    return`<div class="tooth" onclick="openToothModal(${n},'${cid}')" title="Dente ${n}—${TN[n]||''}${t.obs?'\n'+t.obs:''}">
-      <div class="tooth-num">${n}</div>${toothZonesSVG(n,t.surfaces,t.extracted,false)}</div>`;}).join('');
-  const archRow=(a,b)=>`<div class="odonto-arch-row"><div class="odonto-arch-half">${row(a)}</div><div class="odonto-midline"></div><div class="odonto-arch-half">${row(b)}</div></div>`;
-  w.innerHTML=`<div class="odonto-jaw-label">Arcada Superior</div>
+  const col=(n,upper)=>{const t=_normTooth(odo[n]);const num=`<div class="tooth-num">${n}</div>`;
+    const pr=toothProfileSVG(n,t,false),oc=toothOcclusalSVG(n,t,false);
+    return`<div class="tooth" onclick="openToothModal(${n},'${cid}')" title="Dente ${n}—${TN[n]||''}${t.obs?'\n'+t.obs:''}">${upper?num+pr+oc:oc+pr+num}</div>`;};
+  const archRow=(a,b,upper)=>`<div class="odonto-arch-row"><div class="odonto-arch-half">${a.map(n=>col(n,upper)).join('')}</div><div class="odonto-midline"></div><div class="odonto-arch-half">${b.map(n=>col(n,upper)).join('')}</div></div>`;
+  w.innerHTML=`<div class="odonto-jaw-label">Arcada Superior (Maxilar)</div>
     ${_odontoGroupRow(false)}
-    ${archRow(UL,UR)}
-    <div class="odonto-jaw-label" style="margin-top:16px">Arcada Inferior</div>
-    ${archRow(LL,LR)}
+    ${archRow(UL,UR,true)}
+    <div class="odonto-occ-sep"><span>Vista Oclusal</span></div>
+    ${archRow(LL,LR,false)}
     ${_odontoGroupRow(true)}
-    <div class="odonto-leg"><div class="odonto-li"><div style="width:9px;height:9px;border-radius:2px;background:#34d399;box-shadow:0 0 6px #34d399aa"></div>Concluído</div><div class="odonto-li"><div style="width:9px;height:9px;border-radius:2px;background:#fbbf24;box-shadow:0 0 6px #fbbf24aa"></div>Pendente</div><div class="odonto-li"><div style="width:9px;height:9px;border-radius:2px;background:#38bdf8;box-shadow:0 0 6px #38bdf8aa"></div>Em Trat.</div><div class="odonto-li"><span style="color:#f87171;font-weight:900">✕</span>Extraído</div><div class="odonto-li" style="color:#4a6584">M/D/V/L/O = superfícies</div></div>
-    <div class="odonto-leg" style="margin-top:6px;padding-top:0;border-top:none">${Object.entries(FINDING_TYPE).map(([id,f])=>`<div class="odonto-li"><div style="width:9px;height:9px;border-radius:2px;background:${f.color};${f.dash?`border:1.5px dashed ${f.color};background:transparent`:''};box-shadow:0 0 6px ${f.color}aa"></div>${f.label}</div>`).join('')}<div class="odonto-li" style="color:#4a6584">tipo (opcional) — pontinho no canto = estágio</div></div>`;}
+    <div class="odonto-jaw-label" style="margin-top:10px">Arcada Inferior (Mandibular)</div>
+    ${_odontoLegendHTML()}`;
+}
 let _activeTooth=null,_activeOdonto=null;
 const SURF_NAME={V:'Vestibular',D:'Distal',M:'Mesial',L:'Lingual'};
 const SURF_STATUS_LABEL={pending:'Pendente',treatment:'Em Tratamento',done:'Concluído'};
 function _oclusalName(n){return(+String(n).slice(1))<=3?'Incisal':'Oclusal';}
+function _surfName(k,n){if(k==='O')return _oclusalName(n);if(k==='L')return Math.floor(n/10)<=2?'Palatina':'Lingual';return SURF_NAME[k]||k;}
+function _surfKeys(n){return(+String(n).slice(1))<=3?['V','D','L','M']:['V','D','L','M','O'];}
 function openToothModal(n,cid){_activeTooth=n;_activeOdonto=cid;document.getElementById('m-tooth-t').textContent=`Dente ${n} — ${TN[n]||''}`;document.getElementById('tooth-obs').value=_normTooth(currentOdonto[n]).obs;renderToothZonesEditor();om('tooth');}
 function renderToothZonesEditor(){
   const t=_normTooth(currentOdonto[_activeTooth]);
-  document.getElementById('tooth-zones-wrap').innerHTML=toothZonesSVG(_activeTooth,t.surfaces,t.extracted,true);
+  document.getElementById('tooth-zones-wrap').innerHTML=`<div class="tooth-big"><div class="tooth-big-cap">Vestibular</div>${toothProfileSVG(_activeTooth,t,true)}</div><div class="tooth-big"><div class="tooth-big-cap">Oclusal — toque nas faces</div>${toothOcclusalSVG(_activeTooth,t,true)}</div>`;
   const btn=document.getElementById('tooth-extracted-btn');
-  btn.style.background=t.extracted?'#7a2f36':'rgba(248,113,113,.12)';btn.style.color=t.extracted?'#fecaca':'#f87171';
+  btn.style.background=t.extracted?'#dc2626':'#fef2f2';btn.style.color=t.extracted?'#fff':'#dc2626';
   btn.textContent=t.extracted?'✕ Extraído (clique pra desfazer)':'✕ Marcar como Extraído';
   renderToothSurfaceList(t);
+  renderToothWholeList(t);
   renderToothLog(t);
 }
-// Lista de superfícies em formato de botão/card — alternativa ao clique preciso no desenho,
-// pensada pro uso no celular (mesmo alvo de toque de ~40px, sem depender de acertar um polígono
-// de poucos pixels na tela). Faz exatamente a mesma ação que clicar na superfície no dente.
+// Lista de faces em formato de botão — alternativa ao clique no desenho, pensada pro celular.
+// Botão cicla o estágio; o <select> ao lado escolhe o tipo de achado (irmãos, não aninhados).
 function renderToothSurfaceList(t){
   const wrap=document.getElementById('tooth-surf-list');if(!wrap)return;
-  if(t.extracted){wrap.innerHTML='';return;}
-  // Incisivo e canino não têm face oclusal própria (a borda de corte não é uma superfície
-  // separada como no molar/pré-molar) — só 4 faces, igual ao desenho do dente.
-  const keys=(+String(_activeTooth).slice(1))<=3?['V','D','L','M']:['V','D','L','M','O'];
-  // Botão cicla o estágio (igual sempre foi); o <select> ao lado escolhe o tipo de achado —
-  // são dois controles irmãos, não um dentro do outro, porque <select> dentro de <button> não
-  // funciona direito. Cor do botão: tipo manda se tiver um definido, senão cai pro estágio,
-  // senão neutro — mesma prioridade visual do desenho do dente.
-  wrap.innerHTML=keys.map(k=>{
-    const name=k==='O'?_oclusalName(_activeTooth):SURF_NAME[k];
+  const sec=document.getElementById('tooth-surf-sec');
+  if(t.extracted){wrap.innerHTML='';if(sec)sec.style.display='none';return;}
+  if(sec)sec.style.display='';
+  wrap.innerHTML=_surfKeys(_activeTooth).map(k=>{
     const s=_normSurf(t.surfaces[k]);
     const ft=s.type?FINDING_TYPE[s.type]:null;
-    const color=ft?ft.color:(s.stage?TC[s.stage]:'#3a5170');
-    const label=s.stage?SURF_STATUS_LABEL[s.stage]:'—';
+    const color=ft?ft.color:(s.stage?TC[s.stage]:'#d5e0ec');
+    const on=ft||s.stage;
     return`<div style="display:flex;align-items:center;gap:6px;width:100%">
-      <button type="button" onclick="cycleZone('${k}')" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex:1;min-width:0;padding:9px 12px;border-radius:9px;border:1.5px solid ${ft||s.stage?color:'#26466b'};background:${ft||s.stage?color+'22':'rgba(255,255,255,.03)'};color:#dce8f5;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;text-align:left">
-        <span>${name}</span>
-        <span style="display:flex;align-items:center;gap:6px;color:${s.stage?TC[s.stage]:'#5b7fa6'};font-weight:700">${label}<span style="width:9px;height:9px;border-radius:50%;background:${s.stage?TC[s.stage]:'#3a5170'};box-shadow:${s.stage?'0 0 6px '+TC[s.stage]+'aa':'none'}"></span></span>
+      <button type="button" onclick="cycleZone('${k}')" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex:1;min-width:0;padding:9px 12px;border-radius:9px;border:1.5px solid ${color};background:${on?color+'1f':'#fff'};color:#1e293b;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;text-align:left">
+        <span>${_surfName(k,_activeTooth)}</span>
+        <span style="display:flex;align-items:center;gap:6px;color:${s.stage?'#334155':'#94a3b8'};font-weight:700">${s.stage?SURF_STATUS_LABEL[s.stage]:'—'}<span style="width:9px;height:9px;border-radius:50%;background:${s.stage?TC[s.stage]:'#d5e0ec'}"></span></span>
       </button>
-      <select onchange="setZoneType('${k}',this.value)" style="flex:0 0 auto;width:96px;padding:8px 6px;border-radius:9px;border:1.5px solid ${ft?ft.color:'#26466b'};background:#0d1a2c;color:#dce8f5;font-family:inherit;font-size:11px;font-weight:700">
+      <select onchange="setZoneType('${k}',this.value)" style="flex:0 0 auto;width:112px;padding:8px 6px;border-radius:9px;border:1.5px solid ${ft?ft.color:'#d5e0ec'};background:#fff;color:#1e293b;font-family:inherit;font-size:11px;font-weight:700">
         <option value=""${s.type?'':' selected'}>Sem tipo</option>
-        ${Object.entries(FINDING_TYPE).map(([id,f])=>`<option value="${id}"${s.type===id?' selected':''}>${f.label}</option>`).join('')}
+        ${Object.entries(FINDING_TYPE).filter(([id,f])=>!f.legacy||s.type===id).map(([id,f])=>`<option value="${id}"${s.type===id?' selected':''}>${f.label}</option>`).join('')}
       </select>
+    </div>`;
+  }).join('');
+}
+// Achados do dente inteiro (endodontia, coroa, prótese, implante): botão liga/desliga e, quando
+// ligado, um <select> de estágio ao lado.
+function renderToothWholeList(t){
+  const wrap=document.getElementById('tooth-whole-list');if(!wrap)return;
+  wrap.innerHTML=Object.entries(TOOTH_FINDING).map(([id,f])=>{
+    const on=t.whole[id]!==undefined,st=t.whole[id]||'';
+    return`<div style="display:flex;align-items:center;gap:6px;width:100%">
+      <button type="button" onclick="toggleWholeFinding('${id}')" style="display:flex;align-items:center;gap:8px;flex:1;min-width:0;padding:9px 12px;border-radius:9px;border:1.5px solid ${on?f.color:'#d5e0ec'};background:${on?f.color+'1a':'#fff'};color:#1e293b;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;text-align:left">
+        ${_legIco(id,f.color)}<span style="flex:1">${f.label}</span><span style="font-size:11px;color:${on?f.color:'#94a3b8'}">${on?'✓ marcado':'—'}</span>
+      </button>
+      ${on?`<select onchange="setWholeStage('${id}',this.value)" style="flex:0 0 auto;width:112px;padding:8px 6px;border-radius:9px;border:1.5px solid ${st?TC[st]:'#d5e0ec'};background:#fff;color:#1e293b;font-family:inherit;font-size:11px;font-weight:700">
+        ${['','pending','treatment','done'].map(s=>`<option value="${s}"${st===s?' selected':''}>${s?SURF_STATUS_LABEL[s]:'Sem estágio'}</option>`).join('')}
+      </select>`:''}
     </div>`;
   }).join('');
 }
@@ -3192,15 +3274,14 @@ function renderToothLog(t){
   const sel=document.getElementById('tooth-log-surf');
   if(sel){
     const prev=sel.value;
-    const surfKeys=(+String(_activeTooth).slice(1))<=3?['V','D','L','M']:['V','D','L','M','O'];
-    sel.innerHTML='<option value="geral">Geral (dente todo)</option>'+surfKeys.map(k=>`<option value="${k}">${k==='O'?_oclusalName(_activeTooth):SURF_NAME[k]}</option>`).join('');
+    sel.innerHTML='<option value="geral">Geral (dente todo)</option>'+_surfKeys(_activeTooth).map(k=>`<option value="${k}">${_surfName(k,_activeTooth)}</option>`).join('');
     if([...sel.options].some(o=>o.value===prev))sel.value=prev;
   }
-  if(!t.log.length){wrap.innerHTML='<div style="font-size:11.5px;color:#4a6584;text-align:center;padding:6px 0">Nenhum registro ainda.</div>';return;}
-  const bySurf=k=>k==='geral'?'Geral':(k==='O'?_oclusalName(_activeTooth):(SURF_NAME[k]||k));
-  wrap.innerHTML=[...t.log].reverse().map(e=>`<div style="padding:7px 10px;border-radius:8px;background:rgba(255,255,255,.03);border:1px solid #1e3350;margin-bottom:6px">
-    <div style="display:flex;justify-content:space-between;gap:8px;font-size:10px;color:#5b7fa6;font-weight:700;margin-bottom:2px"><span>${bySurf(e.surface)}</span><span>${new Date(e.ts).toLocaleDateString('pt-BR')}</span></div>
-    <div style="font-size:12px;color:#dce8f5;line-height:1.4">${e.text}</div>
+  if(!t.log.length){wrap.innerHTML='<div style="font-size:11.5px;color:#94a3b8;text-align:center;padding:6px 0">Nenhum registro ainda.</div>';return;}
+  const bySurf=k=>k==='geral'?'Geral':_surfName(k,_activeTooth);
+  wrap.innerHTML=[...t.log].reverse().map(e=>`<div style="padding:7px 10px;border-radius:8px;background:#f8fbff;border:1px solid #dbe6f2;margin-bottom:6px">
+    <div style="display:flex;justify-content:space-between;gap:8px;font-size:10px;color:#6a85a6;font-weight:700;margin-bottom:2px"><span>${bySurf(e.surface)}</span><span>${new Date(e.ts).toLocaleDateString('pt-BR')}</span></div>
+    <div style="font-size:12px;color:#1e293b;line-height:1.4">${e.text}</div>
   </div>`).join('');
 }
 function addToothLogEntry(){
@@ -3208,56 +3289,58 @@ function addToothLogEntry(){
   const sel=document.getElementById('tooth-log-surf'),input=document.getElementById('tooth-log-text');
   const text=(input.value||'').trim();if(!text)return;
   const t=_normTooth(currentOdonto[_activeTooth]);
-  const entry={ts:Date.now(),surface:sel.value,text};
   input.value='';
-  _commitTooth({surfaces:t.surfaces,extracted:t.extracted,obs:t.obs,log:[...t.log,entry]});
+  _commitTooth({...t,log:[...t.log,{ts:Date.now(),surface:sel.value,text}]});
 }
-// Uma superfície "tem conteúdo" se tiver tipo OU estágio (objeto {type,stage} é sempre truthy,
-// então Object.values(...).some(Boolean) sozinho não serve mais pra decidir se o dente inteiro
-// pode ser apagado do storage — precisa olhar dentro de cada valor).
+// Uma superfície "tem conteúdo" se tiver tipo OU estágio (objeto {type,stage} é sempre truthy).
 function _surfHasContent(v){const s=_normSurf(v);return!!(s.type||s.stage);}
+function _toothHasContent(e){return!!(e.extracted||Object.values(e.surfaces||{}).some(_surfHasContent)||Object.keys(e.whole||{}).length||e.obs||(e.log&&e.log.length));}
 function _commitTooth(entry){
-  const hasAny=entry.extracted||Object.values(entry.surfaces||{}).some(_surfHasContent)||entry.obs||(entry.log&&entry.log.length);
-  if(hasAny)currentOdonto[_activeTooth]=entry;else delete currentOdonto[_activeTooth];
+  if(_toothHasContent(entry))currentOdonto[_activeTooth]=entry;else delete currentOdonto[_activeTooth];
   renderToothZonesEditor();buildOdonto(_activeOdonto||'v-odonto',currentOdonto);
 }
-// Clique no dente (ou no botão da lista) sempre cicla só o ESTÁGIO — o tipo (se algum estiver
-// definido) fica como está, só muda pelo <select> da lista (setZoneType). Some os dois de vez
-// (apaga a chave) quando o ciclo volta pro vazio e não tem tipo pra manter.
+function _obsNow(){return document.getElementById('tooth-obs').value;}
+// Clique na face (no dente ou na lista) cicla só o ESTÁGIO; o tipo só muda pelo <select>.
 function cycleZone(k){
   if(!_activeTooth)return;const t=_normTooth(currentOdonto[_activeTooth]);if(t.extracted)return;
   const cur=_normSurf(t.surfaces[k]);
   const nextStage=ZONE_CYCLE[(ZONE_CYCLE.indexOf(cur.stage)+1)%ZONE_CYCLE.length];
   const surfaces={...t.surfaces};
   if(cur.type||nextStage)surfaces[k]={type:cur.type,stage:nextStage};else delete surfaces[k];
-  _commitTooth({surfaces,extracted:false,obs:document.getElementById('tooth-obs').value,log:t.log});
+  _commitTooth({...t,surfaces,obs:_obsNow()});
 }
-// <select> de tipo na lista de superfícies — troca só o tipo, estágio fica como está. Some os
-// dois de vez quando o tipo vira "Sem tipo" e não tinha estágio pra manter.
 function setZoneType(k,type){
   if(!_activeTooth)return;const t=_normTooth(currentOdonto[_activeTooth]);if(t.extracted)return;
   const cur=_normSurf(t.surfaces[k]);
   const newType=type||null;
   const surfaces={...t.surfaces};
   if(newType||cur.stage)surfaces[k]={type:newType,stage:cur.stage};else delete surfaces[k];
-  _commitTooth({surfaces,extracted:false,obs:document.getElementById('tooth-obs').value,log:t.log});
+  _commitTooth({...t,surfaces,obs:_obsNow()});
+}
+function toggleWholeFinding(id){
+  if(!_activeTooth)return;const t=_normTooth(currentOdonto[_activeTooth]);
+  const whole={...t.whole};if(whole[id]!==undefined)delete whole[id];else whole[id]='';
+  _commitTooth({...t,whole,obs:_obsNow()});
+}
+function setWholeStage(id,st){
+  if(!_activeTooth)return;const t=_normTooth(currentOdonto[_activeTooth]);
+  _commitTooth({...t,whole:{...t.whole,[id]:st||''},obs:_obsNow()});
 }
 function toggleToothExtracted(){
   if(!_activeTooth)return;const t=_normTooth(currentOdonto[_activeTooth]);
-  _commitTooth({surfaces:t.extracted?t.surfaces:{},extracted:!t.extracted,obs:document.getElementById('tooth-obs').value,log:t.log});
+  _commitTooth({...t,surfaces:t.extracted?t.surfaces:{},extracted:!t.extracted,obs:_obsNow()});
 }
 function _updateToothObs(){
   if(!_activeTooth)return;const t=_normTooth(currentOdonto[_activeTooth]);
-  _commitTooth({surfaces:t.surfaces,extracted:t.extracted,obs:document.getElementById('tooth-obs').value,log:t.log});
+  _commitTooth({...t,obs:_obsNow()});
 }
-// Duplo-check de propósito: "Limpar Tudo" apaga marcação de superfície, extração, observação
-// geral E todo o histórico cronológico do dente de uma vez, sem chance de desfazer — pedido
-// explícito do usuário depois de um susto real de sincronização (ver CLAUDE.md).
+// Duplo-check de propósito: "Limpar Tudo" apaga marcação de superfície, achados do dente
+// inteiro, extração, observação geral E todo o histórico do dente de uma vez, sem desfazer —
+// pedido explícito do usuário depois de um susto real de sincronização (ver CLAUDE.md).
 async function clearTooth(){
   if(!_activeTooth)return;
   const t=_normTooth(currentOdonto[_activeTooth]);
-  const hasAny=t.extracted||Object.values(t.surfaces).some(_surfHasContent)||t.obs||t.log.length;
-  if(hasAny && !await confirm(`Limpar TUDO do dente ${_activeTooth} (${TN[_activeTooth]||''})?\n\nIsso apaga marcações de superfície, extração, observação geral e todo o histórico (${t.log.length} registro${t.log.length===1?'':'s'}). Não pode ser desfeito.`))return;
+  if(_toothHasContent(t) && !await confirm(`Limpar TUDO do dente ${_activeTooth} (${TN[_activeTooth]||''})?\n\nIsso apaga marcações das faces, achados do dente inteiro, extração, observação geral e todo o histórico (${t.log.length} registro${t.log.length===1?'':'s'}). Não pode ser desfeito.`))return;
   delete currentOdonto[_activeTooth];
   document.getElementById('tooth-obs').value='';
   const logInput=document.getElementById('tooth-log-text');if(logInput)logInput.value='';
@@ -3291,7 +3374,7 @@ function renderRecords(forcePatId){
       <div class="pay-bar-bg"><div class="pay-bar" style="width:${bal.total>0?Math.min(100,bal.paid/bal.total*100):0}%"></div></div>
       <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--t2)"><span>Pago: <b style="color:var(--G)">${fmt(bal.paid)}</b></span><span>Restante: <b style="color:${bal.remain>0?'var(--R)':'var(--G)'}">${fmt(bal.remain)}</b></span></div>
     </div>
-    <div class="odonto-wrap" style="margin-top:12px"><div style="font-size:12px;font-weight:800;color:#8ed3ff;text-align:center;margin-bottom:14px;text-transform:uppercase;letter-spacing:.06em">🦷 Odontograma Geral do Paciente <button type="button" class="help-ico" style="text-transform:none" onclick="event.stopPropagation();openHelp('odontogram',this)">?</button></div>`;
+    <div class="odonto-wrap" style="margin-top:12px"><div style="font-size:12px;font-weight:800;color:#0f3a6b;text-align:center;margin-bottom:14px;text-transform:uppercase;letter-spacing:.06em">🦷 Odontograma Geral do Paciente <button type="button" class="help-ico" style="text-transform:none" onclick="event.stopPropagation();openHelp('odontogram',this)">?</button></div>`;
   const oEl=document.createElement('div');oEl.id='odonto-readonly-'+patId;html+=`<div id="odonto-readonly-${patId}"></div></div></div>`;
   const totalAtt=visits.reduce((s,v)=>s+(v.attachments?v.attachments.length:0),0);
   html+=`<div style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px"><div style="font-size:15px;font-weight:800;display:flex;align-items:center;gap:6px">${ogIco('records',18)} Histórico de Atendimentos (${visits.length}) ${totalAtt?`<span class="att-counter" style="font-size:12px">📎 ${totalAtt} anexo${totalAtt>1?'s':''}</span>`:''}</div><div style="display:flex;gap:6px">${canAdmin()?`<button class="btn btn-o btn-sm" onclick="cleanOldAttachments()" title="Limpar anexos antigos">🧹 Limpar Anexos</button>`:''}${canEdit()||canAdmin()?`<button class="btn btn-o btn-sm" onclick="openPatientAuditLog(${patId})" title="Ver histórico de todas as alterações">📜 Auditoria</button>`:''} ${canEdit()?`<button class="btn btn-p btn-sm" onclick="openNewVisit(${patId})">+ Novo Atendimento</button>`:''}</div></div>`;
