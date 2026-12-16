@@ -647,6 +647,7 @@ label{font-size:11.5px;font-weight:700;color:var(--t3);display:block;margin-bott
   <div class="actions no-print">
     <input class="inp" id="pat-search" placeholder="Buscar por nome, CPF ou telefone..." style="width:230px" oninput="renderPatients()"/>
     <button class="btn btn-p" onclick="openPat()" id="btn-new-pat">+ Novo</button>
+    <button class="btn btn-o btn-sm" onclick="openPasteReply('pat')" id="btn-paste-pat" title="Colar a resposta do paciente no WhatsApp e abrir o cadastro preenchido">📋 Colar resposta</button>
     <button class="btn btn-g btn-sm" onclick="exportCSV('patients')" title="Exportar CSV">📥 Exportar</button>
     <button class="btn btn-o btn-sm" onclick="triggerImport('patients')" title="Importar CSV/Excel">📤 Importar</button>
     <button class="btn btn-o btn-sm" onclick="window.print()">🖨️</button>
@@ -1191,11 +1192,22 @@ label{font-size:11.5px;font-weight:700;color:var(--t3);display:block;margin-bott
 
 </main></div></div>
 <!-- ═══ MODALS ═══ -->
+<div class="overlay" id="m-paste" style="display:none" onclick="if(event.target===this)cm('paste')"><div class="modal" onclick="event.stopPropagation()">
+  <div class="modal-title">📋 Colar resposta do paciente</div>
+  <div style="font-size:12.5px;color:var(--t3);margin-bottom:8px">Cole aqui a mensagem que o paciente enviou no WhatsApp (com nome, telefone e motivo). O sistema separa os dados e abre o cadastro já preenchido, para você conferir antes de salvar.</div>
+  <textarea class="inp" id="paste-txt" rows="7" placeholder="Ex.:&#10;Nome: Maria da Silva&#10;Telefone: (21) 99999-0000&#10;Motivo: limpeza"></textarea>
+  <div id="paste-msg" style="font-size:12px;color:var(--R);margin-top:6px;display:none"></div>
+  <div style="margin-top:10px;display:flex;gap:8px;justify-content:flex-end">
+    <button type="button" class="btn btn-o" onclick="cm('paste')">Cancelar</button>
+    <button type="button" class="btn btn-p" onclick="applyPasteReply()">Interpretar e abrir cadastro</button>
+  </div>
+</div></div>
 <div class="overlay" id="m-apt" style="display:none" onclick="if(event.target===this)cm('apt')"><div class="modal" onclick="event.stopPropagation()">
   <div class="modal-title" id="m-apt-t">Agendamento</div>
   <div class="g2" style="gap:10px">
     <div style="grid-column:1/-1;position:relative">
-      <label>Paciente</label>
+      <div style="display:flex;justify-content:space-between;align-items:center"><label>Paciente</label>
+        <button type="button" class="btn btn-o btn-sm" id="apt-paste-btn" onclick="openPasteReply('apt')" style="padding:2px 9px;font-size:11.5px">📋 Colar resposta</button></div>
       <input class="inp" id="apt-pat-search" placeholder="Digite o nome ou telefone do paciente..." autocomplete="off" oninput="aptPatSearch()" onfocus="aptPatSearch()" onblur="setTimeout(()=>{const b=document.getElementById('apt-pat-results');if(b)b.style.display='none';},150)"/>
       <input type="hidden" id="apt-pat"/>
       <div class="pat-search-results" id="apt-pat-results"></div>
@@ -1203,7 +1215,8 @@ label{font-size:11.5px;font-weight:700;color:var(--t3);display:block;margin-bott
         <div class="pat-quickadd-title">➕ Cadastrar novo paciente</div>
         <div class="g2" style="gap:8px">
           <div><label>Nome Completo</label><input class="inp" id="apt-pat-qname"/></div>
-          <div><label>WhatsApp</label><input class="inp" id="apt-pat-qphone" placeholder="(11) 9xxxx-xxxx"/></div>
+          <div><label>WhatsApp</label><input class="inp" id="apt-pat-qphone" placeholder="(11) 9xxxx-xxxx" inputmode="tel" oninput="this.value=_maskPhone(this.value)"/></div>
+          <div style="grid-column:1/-1"><label>Motivo do contato (opcional)</label><input class="inp" id="apt-pat-qreason" placeholder="Ex.: avaliação, limpeza, dor"/></div>
         </div>
         <div style="margin-top:8px;display:flex;gap:8px">
           <button type="button" class="btn btn-o btn-sm" onclick="cancelAptQuickAdd()">Cancelar</button>
@@ -2183,13 +2196,13 @@ function doLogout(){
 
 function applyPermissions(){
   if(!canEdit()){
-    ['btn-new-apt','btn-new-pat','btn-new-rec','btn-new-bud','btn-new-ret','btn-new-sk','btn-new-sup','btn-new-pro','btn-new-op'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});
+    ['btn-new-apt','btn-new-pat','btn-paste-pat','btn-new-rec','btn-new-bud','btn-new-ret','btn-new-sk','btn-new-sup','btn-new-pro','btn-new-op'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});
   }
 }
 // Fase 3 — esconde item de menu (e a aba "Kits", que não tem nav-btn próprio) quando
 // pageAccess='hidden' pro profissional logado. Só esconde, nunca mostra — não interfere com a
 // lógica de nav-admin/nav-backup (canAdmin()/isDev()) que já roda antes disso em enterApp().
-const BTN_NEW_PAGE={'btn-new-apt':'agenda','btn-new-pat':'patients','btn-new-rec':'records','btn-new-bud':'budgets','btn-new-presc':'prescriptions','btn-new-receipt':'receipts','btn-new-ret':'returns','btn-new-wait':'waitlist','btn-new-op':'otherpay','btn-new-sk':'stock','btn-new-eq':'equipment','btn-new-kit':'kits','btn-new-sup':'suppliers','btn-new-pro':'professionals','btn-new-shopx':'shopping'};
+const BTN_NEW_PAGE={'btn-new-apt':'agenda','btn-new-pat':'patients','btn-paste-pat':'patients','btn-new-rec':'records','btn-new-bud':'budgets','btn-new-presc':'prescriptions','btn-new-receipt':'receipts','btn-new-ret':'returns','btn-new-wait':'waitlist','btn-new-op':'otherpay','btn-new-sk':'stock','btn-new-eq':'equipment','btn-new-kit':'kits','btn-new-sup':'suppliers','btn-new-pro':'professionals','btn-new-shopx':'shopping'};
 function applyPagePermissions(){
   document.querySelectorAll('.nav-btn[onclick]').forEach(btn=>{
     const m=btn.getAttribute('onclick').match(/go\('([^']+)'\)/);
@@ -2774,6 +2787,7 @@ function openAptQuickAdd(){
   document.getElementById('apt-pat-results').style.display='none';
   document.getElementById('apt-pat-qname').value=document.getElementById('apt-pat-search').value.trim();
   document.getElementById('apt-pat-qphone').value='';
+  const qr=document.getElementById('apt-pat-qreason');if(qr)qr.value='';
   document.getElementById('apt-pat-quickadd').style.display='block';
 }
 function cancelAptQuickAdd(){
@@ -2784,6 +2798,8 @@ async function saveAptQuickAdd(){
   const name=document.getElementById('apt-pat-qname').value.trim();
   if(!name){alert('Nome obrigatório.');return;}
   const phone=document.getElementById('apt-pat-qphone').value.replace(/[^0-9]/g,'');
+  if(phone&&(phone.length<10||phone.length>11)){alert('Telefone inválido. Digite o DDD + número (10 ou 11 dígitos), ou deixe em branco.');return;}
+  const reason=(document.getElementById('apt-pat-qreason')?.value||'').trim();
   if(isDupName(D.patients,name,'name')){
     if(!await confirm('⚠️ Já existe um paciente cadastrado com este nome.\n\nDeseja continuar mesmo assim?'))return;
   }
@@ -2793,9 +2809,94 @@ async function saveAptQuickAdd(){
       selectAptPat(existing.id);return;
     }
   }
-  const p={id:uid(),name,social:'',cpf:'',dob:'',gender:'',phone,email:'',addr:{},bloodType:'',allergies:'',meds:'',comorb:'',notes:'',photo:null,createdAt:today()};
+  const p={id:uid(),name,social:'',cpf:'',dob:'',gender:'',phone,email:'',addr:{},bloodType:'',allergies:'',meds:'',comorb:'',notes:reason?'Motivo do contato: '+reason:'',photo:null,createdAt:today()};
   D.patients.push(p);save('patients');
   selectAptPat(p.id);
+}
+// ─── Pré-cadastro: colar a resposta do paciente (WhatsApp) e abrir o cadastro preenchido ───
+let _pasteCtx='apt';
+function _maskPhone(v){
+  let d=String(v||'').replace(/\D/g,'').slice(0,11);
+  if(d.length>10)return`(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`;
+  if(d.length>6)return`(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`;
+  if(d.length>2)return`(${d.slice(0,2)}) ${d.slice(2)}`;
+  return d;
+}
+function _titleName(n){
+  const small=['de','da','do','das','dos','e'];
+  return n.toLowerCase().split(/\s+/).map((w,i)=>(i&&small.includes(w))?w:w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+}
+function _cleanPhone(raw){
+  let d=String(raw||'').replace(/\D/g,'');
+  if(d.length>=12&&d.startsWith('55'))d=d.slice(2);
+  return(d.length===10||d.length===11)?d:'';
+}
+// Não lê CPF de propósito: CPF e demais dados só na recepção, no dia da consulta.
+function parsePatientReply(txt){
+  const out={name:'',phone:'',reason:''};
+  const rest=[];
+  const lines=String(txt||'').replace(/\r/g,'').split('\n')
+    .map(l=>l.replace(/[*_~]/g,'').replace(/^[\s>•·\-–—]+/,'').replace(/^\d+[.)]\s+(?=[A-Za-zÀ-ú])/,'').trim()).filter(Boolean);
+  const L={name:/^(nome(?:\s+completo)?|paciente)\s*[:\-–]\s*(.+)$/i,
+    phone:/^(telefone|tel|whatsapp|zap|celular|fone|contato|n[uú]mero)\s*[:\-–]\s*(.+)$/i,
+    reason:/^(motivo(?:\s+da\s+consulta)?|queixa|assunto|procedimento|interesse|consulta)\s*[:\-–]\s*(.+)$/i,
+    skip:/^(cpf|rg|data\s+de\s+nascimento|nascimento|endere[cç]o)\s*[:\-–]/i};
+  for(const l of lines){
+    let m;
+    if(L.skip.test(l))continue;
+    if((m=l.match(L.name))&&!out.name)out.name=m[2].trim();
+    else if((m=l.match(L.phone))&&!out.phone)out.phone=_cleanPhone(m[2]);
+    else if((m=l.match(L.reason))&&!out.reason)out.reason=m[2].trim();
+    else rest.push(l);
+  }
+  if(!out.phone){
+    const m=lines.join('\n').match(/(?:\+?55\s*)?\(?\d{2}\)?\s*9?\d{4}[\s.-]?\d{4}/);
+    if(m)out.phone=_cleanPhone(m[0]);
+  }
+  const free=rest.filter(l=>!/\d{4}[\s.-]?\d{4}/.test(l));
+  if(!out.name){
+    const m=lines.join(' ').match(/(?:meu nome (?:é|e)|me chamo|sou (?:a|o)?)\s+([A-Za-zÀ-ú' ]{3,50}?)(?=\s*[,.;!]|\s+(?:e|meu|minha|tenho|quero|gostaria)\b|$)/i);
+    if(m&&m[1].trim().split(/\s+/).length>=2)out.name=m[1].trim();
+  }
+  if(!out.name&&out.phone){
+    const i=free.findIndex(l=>/^[A-Za-zÀ-ú' ]{3,60}$/.test(l)&&l.split(/\s+/).length>=2&&l.split(/\s+/).length<=6);
+    if(i>=0){out.name=free[i];free.splice(i,1);}
+  }
+  if(!out.reason&&free.length&&(out.name||out.phone))out.reason=free.join(' / ').slice(0,200);
+  if(out.name)out.name=_titleName(out.name);
+  return out;
+}
+function openPasteReply(ctx){
+  _pasteCtx=ctx;
+  document.getElementById('paste-txt').value='';
+  const m=document.getElementById('paste-msg');m.style.display='none';m.textContent='';
+  om('paste');
+  setTimeout(()=>document.getElementById('paste-txt')?.focus(),80);
+}
+function applyPasteReply(){
+  const r=parsePatientReply(document.getElementById('paste-txt').value);
+  const msg=document.getElementById('paste-msg');
+  if(!r.name&&!r.phone&&!r.reason){msg.textContent='Não encontrei nome nem telefone nesse texto. Confira se colou a mensagem inteira.';msg.style.display='block';return;}
+  const ctx=_pasteCtx;
+  cm('paste');
+  setTimeout(()=>{
+    if(ctx==='apt'){
+      document.getElementById('apt-pat').value='';
+      document.getElementById('apt-pat-search').value=r.name;
+      document.getElementById('apt-pat-results').style.display='none';
+      openAptQuickAdd();
+      document.getElementById('apt-pat-qname').value=r.name;
+      document.getElementById('apt-pat-qphone').value=_maskPhone(r.phone);
+      document.getElementById('apt-pat-qreason').value=r.reason;
+    }else{
+      openPat();
+      const sv=(i,v)=>{const el=document.getElementById(i);if(el)el.value=v||'';};
+      sv('pt-name',r.name);sv('pt-phone',_maskPhone(r.phone));
+      sv('pt-notes',r.reason?'Motivo do contato: '+r.reason:'');
+    }
+    const falta=[!r.name&&'nome',!r.phone&&'telefone'].filter(Boolean);
+    if(falta.length)alert('Não encontrei o '+falta.join(' e o ')+' no texto. Preencha à mão antes de salvar.');
+  },120);
 }
 function openApt(id,prePatientId){
   if((!canEdit()||!pageEditable('agenda'))&&!id)return;
@@ -2806,6 +2907,7 @@ function openApt(id,prePatientId){
   sv('apt-pat',a.patientId);sv('apt-pat-search',a.patientId?(patDisp(a.patientId)||''):'');
   document.getElementById('apt-pat-results').style.display='none';
   cancelAptQuickAdd();
+  const pb=document.getElementById('apt-paste-btn');if(pb)pb.style.display=(!id&&canEdit()&&pageEditable('agenda'))?'inline-flex':'none';
   if(!id&&prePatientId)selectAptPat(prePatientId);
   sv('apt-pro',a.professionalId||CU?.id);sv('apt-proc',a.procedureId);
   sv('apt-date',a.date||document.getElementById('agenda-date')?.value||today());sv('apt-time',a.time||'09:00');
