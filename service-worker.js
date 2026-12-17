@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'og-v3.9.5';
+const CACHE_VERSION = 'og-v3.9.6';
 const SHELL_CACHE = `og-shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `og-runtime-${CACHE_VERSION}`;
 
