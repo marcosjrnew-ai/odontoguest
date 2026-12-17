@@ -4785,17 +4785,68 @@ function _docMsg(rec){
   const p=getPat(rec.patientId),first=(p.social||p.name||'').split(' ')[0],cfg=D.config||{};
   return `Olá, ${first}! Aqui é da equipe da ${cfg.name||'Dra. Lana Andrade'}. Segue o seu documento: ${DOC_TYPES[rec.type].label} nº ${rec.num}. Qualquer dúvida, é só nos chamar. 🤍`;
 }
-function sendDocWA(){
+// ─── PDF + WhatsApp/e-mail (mesmo caminho do SIGCOM: PDF gerado no navegador com jsPDF + html2canvas, carregados sob demanda) ───
+function _ogLib(url,teste){return new Promise((ok,er)=>{if(teste())return ok();const sc=document.createElement('script');sc.src=url;sc.onload=()=>teste()?ok():er(new Error('biblioteca não carregou'));sc.onerror=()=>er(new Error('sem conexão para carregar a biblioteca'));document.head.appendChild(sc);});}
+function _ogPdfLibs(){return Promise.all([_ogLib('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',()=>!!(window.jspdf&&window.jspdf.jsPDF)),_ogLib('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',()=>typeof window.html2canvas==='function')]);}
+function _docFileName(rec){const p=getPat(rec.patientId),cl=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+  return cl(DOC_TYPES[rec.type]?.label||'documento')+(rec.patientId?'-'+cl(p.name):'')+'-'+cl(rec.num)+'.pdf';}
+function _docBaixar(blob,nome){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);}
+async function _docPdf(rec){
+  await _ogPdfLibs();if(DOC_TYPES[rec.type]?.model)await _mdLoad();
+  const fr=document.createElement('iframe');fr.style.cssText='position:fixed;left:-12000px;top:0;width:1300px;height:1000px;border:0;visibility:hidden';
+  document.body.appendChild(fr);
+  try{
+    const d=fr.contentDocument;d.open();d.write(_docRender(rec));d.close();
+    await new Promise(r=>{if(d.readyState==='complete')r();else fr.onload=r;});
+    const pg=d.querySelector('.pg');if(!pg)throw new Error('página não encontrada');
+    const bar=d.querySelector('.bar');if(bar)bar.remove();pg.style.margin='0';pg.style.boxShadow='none';
+    // imagens dentro do SVG dos modelos viram dados embutidos (senão o html2canvas não as enxerga)
+    await Promise.all([...pg.querySelectorAll('svg image')].map(async im=>{const h=im.getAttribute('href');if(h&&!h.startsWith('data:')){try{const bl=await (await fetch(h)).blob();const du=await new Promise(rs=>{const f=new FileReader();f.onload=()=>rs(f.result);f.readAsDataURL(bl);});im.setAttribute('href',du);}catch(e){}}}));
+    // object-fit não é bem suportado pelo html2canvas: calcula o tamanho/posição final da imagem e remove o object-fit
+    await Promise.all([...pg.querySelectorAll('img')].map(async im=>{try{if(im.decode)await im.decode();}catch(e){}
+      const cs=d.defaultView.getComputedStyle(im);if(cs.objectFit!=='contain'||!im.naturalWidth)return;
+      const r=im.getBoundingClientRect(),k=Math.min(r.width/im.naturalWidth,r.height/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;
+      const leftPos=/^left/.test(cs.objectPosition),dx=leftPos?0:(r.width-w)/2,dy=/top$/.test(cs.objectPosition.trim())&&leftPos?0:(r.height-h)/2;
+      im.style.left=(parseFloat(cs.left)+dx)+'px';im.style.top=(parseFloat(cs.top)+dy)+'px';im.style.width=w+'px';im.style.height=h+'px';im.style.objectFit='fill';im.style.objectPosition='';}));
+    // SVGs viram <img> (o navegador desenha o SVG; o html2canvas erra clipPath/curvas): tamanho em px e xmlns obrigatório
+    await Promise.all([...pg.querySelectorAll('svg')].map(sv=>new Promise(res=>{
+      const r=sv.getBoundingClientRect();sv.setAttribute('xmlns','http://www.w3.org/2000/svg');sv.setAttribute('xmlns:xlink','http://www.w3.org/1999/xlink');
+      sv.setAttribute('width',r.width);sv.setAttribute('height',r.height);
+      const im=new Image();im.className=sv.getAttribute('class')||'';im.setAttribute('style',sv.getAttribute('style')||'');im.style.width=r.width+'px';im.style.height=r.height+'px';
+      im.onload=()=>{sv.replaceWith(im);res();};im.onerror=()=>res();
+      im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(sv));})));
+    const rc=pg.getBoundingClientRect(),wpt=rc.width*0.75,hpt=rc.height*0.75;
+    const cv=await window.html2canvas(pg,{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false,windowWidth:Math.ceil(rc.width)+40,windowHeight:Math.ceil(rc.height)+40});
+    const doc=new window.jspdf.jsPDF({unit:'pt',format:[wpt,hpt],orientation:wpt>hpt?'l':'p'});
+    doc.addImage(cv.toDataURL('image/jpeg',0.88),'JPEG',0,0,wpt,hpt);
+    return {blob:doc.output('blob'),nome:_docFileName(rec)};
+  }finally{fr.remove();}
+}
+async function docShareFile(){
+  const f=window._docPdfFile;if(!f){_dv('doc-msg').textContent='PDF ainda não está pronto, aguarde um instante.';return;}
+  try{const file=new File([f.blob],f.nome,{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:f.nome});return;}}catch(e){if(e&&e.name==='AbortError')return;}
+  _docBaixar(f.blob,f.nome);_dv('doc-msg').textContent='PDF baixado: anexe na conversa (📎 Documento).';
+}
+async function sendDocWA(){
   const r=saveDoc(true);if(!r)return;const p=getPat(r.patientId);
   const link=wa(p.phone,_docMsg(r));if(!link){alert('Este paciente não tem WhatsApp cadastrado.');return;}
-  _docLog(r,'wa');window.open(link,'_blank');
-  _dv('doc-msg').textContent='WhatsApp aberto com a mensagem. Para anexar o arquivo: clique em "Imprimir / PDF", escolha "Salvar como PDF" e anexe na conversa.';
+  _docLog(r,'wa');window._docPdfFile=null;const msg=_dv('doc-msg');
+  // abre o WhatsApp JÁ, direto no número (dentro do clique); o PDF fica pronto em seguida
+  let w=null;try{w=window.open(link,'_blank');}catch(e){w=null;}
+  if(!w){try{location.href=link;}catch(e){}}
+  msg.textContent='Conversa aberta no número do paciente. Preparando o PDF…';
+  try{
+    const f=await _docPdf(r);window._docPdfFile=f;
+    if(_waMobile())msg.innerHTML='Conversa aberta no número. Toque em <button class="btn btn-g btn-sm" onclick="docShareFile()">📎 Anexar o PDF</button> para mandar o documento.';
+    else{_docBaixar(f.blob,f.nome);msg.innerHTML='Conversa aberta no número. O PDF foi baixado ('+_dEsc(f.nome)+'): arraste para a conversa ou use 📎 Documento. <button class="btn btn-g btn-sm" onclick="docShareFile()">Baixar de novo</button>';}
+  }catch(e){msg.textContent='Conversa aberta, mas não foi possível preparar o PDF ('+(e.message||e)+'). Use "Imprimir / PDF" e anexe na conversa.';}
 }
-function sendDocEmail(){
+async function sendDocEmail(){
   const r=saveDoc(true);if(!r)return;const p=getPat(r.patientId);
   const link=emailLink(p.email,`${DOC_TYPES[r.type].label} nº ${r.num}`,_docMsg(r));if(!link){alert('Este paciente não tem e-mail cadastrado.');return;}
-  _docLog(r,'email');window.open(link,'_blank');
-  _dv('doc-msg').textContent='E-mail aberto com a mensagem. Para anexar o arquivo: "Imprimir / PDF" → "Salvar como PDF" e anexe no e-mail.';
+  _docLog(r,'email');window.open(link,'_blank');const msg=_dv('doc-msg');msg.textContent='E-mail aberto. Preparando o PDF para anexar…';
+  try{const f=await _docPdf(r);window._docPdfFile=f;_docBaixar(f.blob,f.nome);msg.textContent='E-mail aberto. O PDF foi baixado ('+f.nome+'): anexe no e-mail.';}
+  catch(e){msg.textContent='E-mail aberto, mas não foi possível preparar o PDF ('+(e.message||e)+'). Use "Imprimir / PDF".';}
 }
 async function delDoc(){
   if(!canDelete()||!pageEditable('documents')||!await confirm('Excluir este documento do registro?'))return;
@@ -5257,7 +5308,7 @@ function _mdRender(rec,cfg,p,pr){
     else if(e[0]==='i'){const q=e[1],lg=q[4]==='logo';
       o+='<image href="'+(lg?logo:base+q[4])+'" x="'+q[0]+'" y="'+q[1]+'" width="'+q[2]+'" height="'+q[3]+'" preserveAspectRatio="'+(lg?'xMidYMid meet':'none')+'"'+(lg&&q[2]>=220?' opacity=".07"':'')+'/>';}
     else{const q=e[1],c=q[3];
-      o+='<text x="'+q[0]+'" y="'+q[1]+'" font-size="'+q[2]+'" font-family="'+FF[(c&2)?1:0]+'" font-weight="'+((c&1)?700:400)+'"'+((c&4)?' font-style="italic"':'')+' fill="'+q[4]+'" textLength="'+q[6]+'" lengthAdjust="spacing" xml:space="preserve">'+_dEsc(q[5])+'</text>';}
+      o+='<text x="'+q[0]+'" y="'+q[1]+'" font-size="'+q[2]+'" font-family="'+FF[(c&2)?1:0]+'" font-weight="'+((c&1)?700:400)+'"'+((c&4)?' font-style="italic"':'')+' fill="'+q[4]+'" textLength="'+q[6]+'" lengthAdjust="spacing" xml:space="preserve" style="white-space:pre">'+_dEsc(q[5])+'</text>';}
   });
   sp.fl.forEach((q,i)=>{
     if(!q[3])return;
