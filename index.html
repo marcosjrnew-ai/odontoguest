@@ -1913,7 +1913,10 @@ const tomorrowDate=()=>{const d=new Date();d.setDate(d.getDate()+1);return d.toI
 const fmt=n=>(+n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const age=dob=>{const d=new Date(dob),n=new Date();let a=n.getFullYear()-d.getFullYear();if(n.getMonth()<d.getMonth()||(n.getMonth()===d.getMonth()&&n.getDate()<d.getDate()))a--;return a;};
 const daysUntil=d=>{const t=new Date(d+'T00:00:00'),n=new Date();n.setHours(0,0,0,0);return Math.round((t-n)/86400000);};
-const wa=(phone,msg='')=>{const p=String(phone||'').replace(/\D/g,'');return p?`https://wa.me/55${p}${msg?'?text='+encodeURIComponent(msg):''}`:null;};
+// WhatsApp: número normalizado (sem 55 duplicado, sem 0 inicial); celular -> wa.me (abre o app direto), computador -> WhatsApp Web direto (sem a página intermediária do wa.me)
+const _waNum=phone=>{let p=String(phone||'').replace(/\D/g,'').replace(/^0+/,'');if(!p)return'';if((p.length===12||p.length===13)&&p.startsWith('55'))return p;return'55'+p;};
+const _waMobile=()=>/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||'');
+const wa=(phone,msg='')=>{const p=_waNum(phone);if(!p)return null;const q=msg?'text='+encodeURIComponent(msg):'';return _waMobile()?`https://wa.me/${p}${q?'?'+q:''}`:`https://web.whatsapp.com/send?phone=${p}${q?'&'+q:''}`;};
 function closeModal(id){const el=document.getElementById(id);if(el)el.style.display='none';}
 const emailLink=(email,subj,body)=>email?`mailto:${email}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`:null;
 
