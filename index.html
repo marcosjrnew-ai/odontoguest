@@ -2228,9 +2228,8 @@ function checkAutoLogin(){
 // O profissional autoriza UMA vez (botão Conectar no perfil). O servidor (Cloudflare) guarda a
 // autorização num lugar que o navegador nunca lê e grava/atualiza/apaga o compromisso na agenda
 // dele sempre que o agendamento muda — em qualquer aparelho, mesmo com o app fechado no celular
-// dele. O título leva só o primeiro nome do paciente (sem sobrenome, telefone ou dado clínico).
+// dele. O título leva só o primeiro nome do paciente; a descrição leva o telefone dele (sem sobrenome nem dado clínico).
 // Fluxo antigo (token no navegador, ~1h) foi removido.
-const GCAL_ADDRESS='R. Hermengarda, 20 – Sala 501, Méier, Rio de Janeiro – RJ';
 async function _gcalCall(payload){
   let u=window._fbAuth&&window._fbAuth.currentUser;
   for(let i=0;!u&&i<20;i++){ await new Promise(r=>setTimeout(r,500)); u=window._fbAuth&&window._fbAuth.currentUser; }
@@ -2244,7 +2243,7 @@ async function _gcalCall(payload){
 function _gcalAppt(apt){
   const proc=getProc(apt.procedureId),p=getPat(apt.patientId);
   const first=String((p&&(p.social||p.name))||'Paciente').trim().split(/\s+/)[0];
-  return {id:apt.id,date:apt.date,time:apt.time,durMin:proc.dur||30,title:`${first} — ${proc.name}`,location:(D.config&&D.config.address)||GCAL_ADDRESS,description:'Agendado pelo OdontoGuest.'};
+  return {id:apt.id,date:apt.date,time:apt.time,durMin:proc.dur||30,title:`${first} — ${proc.name}`,description:(p&&p.phone?'Telefone: '+p.phone+'\n':'')+'Agendado pelo OdontoGuest.'};
 }
 function _gcalTargetEmail(apt){
   const pro=getPro(apt.professionalId);
@@ -8765,7 +8764,7 @@ if(!checkAutoLogin()){
       <button class="btn btn-p btn-sm" id="uprof-gcal-connect" onclick="connectGoogleCalendar()">Conectar</button>
       <button class="btn btn-o btn-sm" id="uprof-gcal-disconnect" style="display:none" onclick="disconnectGoogleCalendar()">Desconectar</button>
     </div>
-    <div style="font-size:10.5px;color:var(--t3);margin-top:6px">Ao conectar, o Google pede sua autorização uma única vez (pode aparecer o aviso “app não verificado”: Avançado → Acessar mesmo assim). Depois, cada agendamento seu aparece sozinho na sua agenda do Google, no celular também. No evento vai só o primeiro nome do paciente e o procedimento.</div>
+    <div style="font-size:10.5px;color:var(--t3);margin-top:6px">Ao conectar, o Google pede sua autorização uma única vez (pode aparecer o aviso “app não verificado”: Avançado → Acessar mesmo assim). Depois, cada agendamento seu aparece sozinho na sua agenda do Google, no celular também. No evento vão o primeiro nome do paciente, o procedimento e o telefone dele.</div>
   </div>
   <div style="background:var(--bg);border-radius:11px;padding:12px;margin-bottom:14px">
     <div style="font-size:12.5px;font-weight:700;margin-bottom:8px">🔐 Segurança do acesso</div>
