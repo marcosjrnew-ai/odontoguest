@@ -1251,7 +1251,7 @@ label{font-size:11.5px;font-weight:700;color:var(--t3);display:block;margin-bott
     <div><label>Data</label><input type="date" class="inp" id="apt-date"/></div>
     <div><label>Hora</label><input type="time" class="inp" id="apt-time" value="09:00"/></div>
     <div><label>Status</label><select class="inp" id="apt-status">
-      <option value="scheduled">Agendado</option><option value="confirmed">Confirmado</option>
+      <option value="scheduled">Agendado</option><option value="reserved">Reservado</option><option value="confirmed">Confirmado</option>
       <option value="completed">Concluído</option><option value="cancelled">Cancelado</option></select></div>
     <div><label>Pagamento</label><select class="inp" id="apt-pay">
       <option value="cash">Dinheiro</option><option value="pix">PIX</option>
@@ -2692,7 +2692,7 @@ function renderDashboard(){
   ].map(s=>`<div class="card stat-card card-nav" onclick="go('${s.p}')"><div class="stat-icon" style="background:${s.c}18;color:${s.c}">${ogIco(s.i,22)}</div><div><div style="font-size:20px;font-weight:800">${s.v}</div><div style="font-size:13px;font-weight:700;color:#334155">${s.l}</div><div style="font-size:11.5px;color:var(--t3)">${s.s}</div></div></div>`).join('');
   document.getElementById('dash-today').innerHTML=!todayApts.length?'<div style="color:var(--t3);font-size:13px">Sem agendamentos hoje.</div>':
     todayApts.sort((a,b)=>a.time.localeCompare(b.time)).map(a=>{
-      const p=getPat(a.patientId),pr=getPro(a.professionalId),proc=getProc(a.procedureId),st={confirmed:{bg:"#dcfce7",c:"#16a34a",l:"Confirmado"},scheduled:{bg:"#dbeafe",c:"#2563eb",l:"Agendado"},completed:{bg:"#f3f4f6",c:"#6b7280",l:"Concluído"},cancelled:{bg:"#fee2e2",c:"#dc2626",l:"Cancelado"}}[a.status];
+      const p=getPat(a.patientId),pr=getPro(a.professionalId),proc=getProc(a.procedureId),st={confirmed:{bg:"#dcfce7",c:"#16a34a",l:"Confirmado"},scheduled:{bg:"#dbeafe",c:"#2563eb",l:"Agendado"},reserved:{bg:"#fef3c7",c:"#b45309",l:"Reservado"},completed:{bg:"#f3f4f6",c:"#6b7280",l:"Concluído"},cancelled:{bg:"#fee2e2",c:"#dc2626",l:"Cancelado"}}[a.status];
       return`<div style="display:flex;gap:9px;align-items:center;padding:7px 0;border-bottom:1px solid #f1f5f9">
         <div style="font-size:12px;font-weight:800;color:var(--P);width:42px">${a.time}</div>
         <div style="width:7px;height:7px;border-radius:50%;background:${pr.color};flex-shrink:0"></div>
@@ -4221,7 +4221,7 @@ function renderAuditLog(){
 }
 function openPatientAppts(patientId){
   const apts=D.appointments.filter(a=>a.patientId===+patientId).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
-  const st={confirmed:{bg:"#dcfce7",c:"#16a34a",l:"Confirmado"},scheduled:{bg:"#dbeafe",c:"#2563eb",l:"Agendado"},completed:{bg:"#f3f4f6",c:"#6b7280",l:"Concluído"},cancelled:{bg:"#fee2e2",c:"#dc2626",l:"Cancelado"}};
+  const st={confirmed:{bg:"#dcfce7",c:"#16a34a",l:"Confirmado"},scheduled:{bg:"#dbeafe",c:"#2563eb",l:"Agendado"},reserved:{bg:"#fef3c7",c:"#b45309",l:"Reservado"},completed:{bg:"#f3f4f6",c:"#6b7280",l:"Concluído"},cancelled:{bg:"#fee2e2",c:"#dc2626",l:"Cancelado"}};
   let html=apts.length?apts.map(a=>{
     const pr=getPro(a.professionalId),proc=getProc(a.procedureId),s=st[a.status]||st.scheduled;
     return `<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">
@@ -8401,7 +8401,7 @@ function renderNotifications(){
   document.getElementById('notif-apt-list').innerHTML=upcoming.length?upcoming.map(a=>{
     const p=getPat(a.patientId);const pr=getPro(a.professionalId);const proc=getProc(a.procedureId);
     const dateBR=new Date(a.date+'T00:00:00').toLocaleDateString('pt-BR');
-    const stC={scheduled:'#f59e0b',confirmed:'#10b981',completed:'#6b7280'};
+    const stC={scheduled:'#f59e0b',reserved:'#d97706',confirmed:'#10b981',completed:'#6b7280'};
     return`<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f1f5f9">
       <div style="flex:1"><div style="font-weight:700;font-size:13px">${patDisp(a.patientId)}</div>
         <div style="font-size:11.5px;color:var(--t3)">${dateBR} ${a.time} · ${proc.name} · ${pr.dispName}</div></div>
