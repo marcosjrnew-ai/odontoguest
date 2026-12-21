@@ -2224,66 +2224,42 @@ function checkAutoLogin(){
   return false;
 }
 
-// ─── GOOGLE CALENDAR (sincronização unidirecional, opcional, opt-in por profissional) ──
-// De propósito, bem mais simples que o login: sem servidor guardando token de longa duração,
-// só sincroniza enquanto o profissional está ativo no navegador (token GIS renovado sozinho,
-// sem popup, via prompt:'' — silencioso enquanto existir sessão Google ativa naquela aba).
-// Cada profissional só escreve no PRÓPRIO Google Calendar (escopo por pessoa, não da clínica).
-const GOOGLE_CALENDAR_SCOPE = 'https://www.googleapis.com/auth/calendar.events';
-let _gcalTokenClient = null;
-let _gcalToken = null; // {access_token, expiresAt}
-
-// Retorna uma Promise do próprio cliente GIS, só resolvendo quando ele já existir de verdade —
-// sem atraso fixo "chutado" (bug real corrigido em 28/08/2026: um setTimeout de 350ms chamava
-// requestAccessToken antes do cliente terminar de ser criado em alguns casos, então o pedido de
-// token simplesmente não saía — nem sucesso nem erro, a Promise ficava presa pra sempre. Isso
-// fazia criar funcionar (token já em memória, recém-conectado) mas editar/excluir travarem
-// silenciosamente, sem log nenhum, quando precisavam pedir um token novo).
-function _initGCalTokenClient(){
-  return new Promise(resolve=>{
-    (function poll(){
-      if(!window.google || !google.accounts || !google.accounts.oauth2){ setTimeout(poll, 300); return; }
-      if(!_gcalTokenClient){
-        _gcalTokenClient = google.accounts.oauth2.initTokenClient({
-          client_id: GOOGLE_CLIENT_ID,
-          scope: GOOGLE_CALENDAR_SCOPE,
-          callback: resp=>{ if(_gcalTokenClient._cb) _gcalTokenClient._cb(resp); }
-        });
-      }
-      resolve(_gcalTokenClient);
-    })();
-  });
+// ─── GOOGLE AGENDA (sincronização pelo SERVIDOR, desde 21/12/2026) ──
+// O profissional autoriza UMA vez (botão Conectar no perfil). O servidor (Cloudflare) guarda a
+// autorização num lugar que o navegador nunca lê e grava/atualiza/apaga o compromisso na agenda
+// dele sempre que o agendamento muda — em qualquer aparelho, mesmo com o app fechado no celular
+// dele. O título leva só o primeiro nome do paciente (sem sobrenome, telefone ou dado clínico).
+// Fluxo antigo (token no navegador, ~1h) foi removido.
+const GCAL_ADDRESS='R. Hermengarda, 20 – Sala 501, Méier, Rio de Janeiro – RJ';
+async function _gcalCall(payload){
+  let u=window._fbAuth&&window._fbAuth.currentUser;
+  for(let i=0;!u&&i<20;i++){ await new Promise(r=>setTimeout(r,500)); u=window._fbAuth&&window._fbAuth.currentUser; }
+  if(!u) throw new Error('sem sessão do Firebase');
+  const idToken=await u.getIdToken();
+  const r=await fetch('/api/gcal',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken,...payload})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(j.error||('HTTP '+r.status));
+  return j;
 }
-function _requestGCalToken(promptMode){
-  const tokenPromise=_initGCalTokenClient().then(client=>new Promise((resolve,reject)=>{
-    client._cb = tokenResponse=>{
-      if(!tokenResponse || tokenResponse.error){ reject(new Error((tokenResponse&&tokenResponse.error)||'sem token do Google Calendar')); return; }
-      _gcalToken = {access_token:tokenResponse.access_token, expiresAt:Date.now()+((tokenResponse.expires_in||3600)*1000)-60000};
-      resolve(_gcalToken.access_token);
-    };
-    client.requestAccessToken({prompt:promptMode});
-  }));
-  // Rede de segurança: se por algum motivo o Google nunca chamar o callback (ex.: navegador
-  // bloqueando o mecanismo silencioso), desiste depois de 10s em vez de travar pra sempre.
-  const timeout=new Promise((_,reject)=>setTimeout(()=>reject(new Error('tempo esgotado esperando o Google Calendar')),10000));
-  return Promise.race([tokenPromise,timeout]);
+function _gcalAppt(apt){
+  const proc=getProc(apt.procedureId),p=getPat(apt.patientId);
+  const first=String((p&&(p.social||p.name))||'Paciente').trim().split(/\s+/)[0];
+  return {id:apt.id,date:apt.date,time:apt.time,durMin:proc.dur||30,title:`${first} — ${proc.name}`,location:(D.config&&D.config.address)||GCAL_ADDRESS,description:'Agendado pelo OdontoGuest.'};
+}
+function _gcalTargetEmail(apt){
+  const pro=getPro(apt.professionalId);
+  return pro&&pro.googleCalendarSync&&pro.email?String(pro.email).toLowerCase().trim():null;
 }
 function connectGoogleCalendar(){
   if(!CU) return;
-  _requestGCalToken('consent').then(()=>{
-    D.professionals = D.professionals.map(p=>p.id===CU.id ? {...p, googleCalendarSync:true} : p);
-    CU.googleCalendarSync = true;
-    save('professionals');
-    updateGCalUI();
-    syncPendingGCalEvents();
-    alert('Google Calendar conectado! Seus próximos agendamentos serão sincronizados automaticamente.');
-  }).catch(e=>{ console.warn('[GCal] falha ao conectar:', e.message); alert('Não foi possível conectar ao Google Calendar.'); });
+  _gcalCall({action:'start'}).then(r=>{ location.href=r.url; })
+    .catch(e=>{ console.warn('[GCal] falha ao iniciar:',e.message); alert('Não foi possível iniciar a conexão com o Google Agenda.'); });
 }
 function disconnectGoogleCalendar(){
   if(!CU) return;
-  D.professionals = D.professionals.map(p=>p.id===CU.id ? {...p, googleCalendarSync:false} : p);
-  CU.googleCalendarSync = false;
-  _gcalToken = null;
+  _gcalCall({action:'disconnect'}).catch(e=>console.warn('[GCal] desconectar:',e.message));
+  D.professionals=D.professionals.map(p=>p.id===CU.id?{...p,googleCalendarSync:false}:p);
+  CU.googleCalendarSync=false;
   save('professionals');
   updateGCalUI();
 }
@@ -2291,51 +2267,42 @@ function updateGCalUI(){
   const statusEl=document.getElementById('uprof-gcal-status');
   if(!statusEl) return;
   const on=!!CU?.googleCalendarSync;
-  statusEl.textContent = on ? '✅ Conectado' : 'Não conectado';
+  statusEl.textContent=on?'✅ Conectado — seus agendamentos vão para o seu Google Agenda':'Não conectado';
   const connectBtn=document.getElementById('uprof-gcal-connect'),disconnectBtn=document.getElementById('uprof-gcal-disconnect');
-  if(connectBtn) connectBtn.style.display = on ? 'none' : 'inline-flex';
-  if(disconnectBtn) disconnectBtn.style.display = on ? 'inline-flex' : 'none';
-}
-function _ensureGCalToken(){
-  if(_gcalToken && _gcalToken.expiresAt>Date.now()) return Promise.resolve(_gcalToken.access_token);
-  return _requestGCalToken('');
+  if(connectBtn) connectBtn.style.display=on?'none':'inline-flex';
+  if(disconnectBtn) disconnectBtn.style.display=on?'inline-flex':'none';
 }
 async function syncApptToGoogleCalendar(apt){
-  if(!apt || !CU || !CU.googleCalendarSync || apt.professionalId!==CU.id) return;
-  try{
-    const token = await _ensureGCalToken();
-    const proc = getProc(apt.procedureId);
-    const startISO = `${apt.date}T${apt.time}:00`;
-    const end = new Date(startISO);
-    end.setMinutes(end.getMinutes()+(proc.dur||30));
-    const body = {
-      summary: `${patDisp(apt.patientId)} — ${proc.name}`,
-      start: {dateTime:startISO, timeZone:'America/Sao_Paulo'},
-      end: {dateTime:end.toISOString().slice(0,19), timeZone:'America/Sao_Paulo'}
-    };
-    const url = apt.gcalEventId
-      ? `https://www.googleapis.com/calendar/v3/calendars/primary/events/${apt.gcalEventId}`
-      : `https://www.googleapis.com/calendar/v3/calendars/primary/events`;
-    const resp = await fetch(url, {method:apt.gcalEventId?'PATCH':'POST', headers:{'Authorization':`Bearer ${token}`,'Content-Type':'application/json'}, body:JSON.stringify(body)});
-    if(!resp.ok){ console.warn('[GCal] falha ao sincronizar', resp.status); return; }
-    const data = await resp.json().catch(()=>null);
-    if(!apt.gcalEventId && data && data.id){
-      D.appointments = D.appointments.map(a=>a.id===apt.id ? {...a, gcalEventId:data.id} : a);
-      save('appointments');
-    }
-  }catch(e){ console.warn('[GCal] erro ao sincronizar agendamento:', e.message); }
+  if(!apt) return;
+  if(apt.status==='cancelled') return deleteGCalEvent(apt);
+  const target=_gcalTargetEmail(apt); if(!target) return;
+  try{ await _gcalCall({action:'upsert',target,appt:_gcalAppt(apt)}); }
+  catch(e){ console.warn('[GCal] erro ao sincronizar agendamento:',e.message); }
 }
 async function deleteGCalEvent(apt){
-  if(!apt || !CU || !CU.googleCalendarSync || apt.professionalId!==CU.id || !apt.gcalEventId) return;
-  try{
-    const token = await _ensureGCalToken();
-    await fetch(`https://www.googleapis.com/calendar/v3/calendars/primary/events/${apt.gcalEventId}`, {method:'DELETE', headers:{'Authorization':`Bearer ${token}`}});
-  }catch(e){ console.warn('[GCal] erro ao excluir evento:', e.message); }
+  if(!apt) return;
+  const target=_gcalTargetEmail(apt); if(!target) return;
+  try{ await _gcalCall({action:'delete',target,id:apt.id}); }
+  catch(e){ console.warn('[GCal] erro ao excluir evento:',e.message); }
 }
+// Envia de uma vez os agendamentos futuros do profissional logado (ao conectar, e ao abrir o app).
 async function syncPendingGCalEvents(){
-  if(!CU || !CU.googleCalendarSync) return;
-  const pending = D.appointments.filter(a=>a.professionalId===CU.id && a.date>=today() && !a.gcalEventId);
-  for(const apt of pending){ await syncApptToGoogleCalendar(apt); }
+  if(!CU||!CU.googleCalendarSync||!CU.email) return;
+  const list=D.appointments.filter(a=>a.professionalId===CU.id&&a.date>=today()&&a.status!=='cancelled').map(_gcalAppt);
+  if(!list.length) return;
+  try{ await _gcalCall({action:'bulk',target:String(CU.email).toLowerCase().trim(),appts:list}); }
+  catch(e){ console.warn('[GCal] erro na sincronização em lote:',e.message); }
+}
+// Volta do Google (?gcal=ok|erro)
+function _gcalHandleReturn(){
+  const m=/[?&]gcal=(ok|erro)/.exec(location.search); if(!m||!CU) return;
+  history.replaceState(null,'',location.pathname);
+  if(m[1]==='ok'){
+    D.professionals=D.professionals.map(p=>p.id===CU.id?{...p,googleCalendarSync:true}:p);
+    CU.googleCalendarSync=true; save('professionals'); updateGCalUI();
+    syncPendingGCalEvents();
+    alert('Google Agenda conectado! Seus agendamentos passam a aparecer na sua agenda do Google, no celular também.');
+  } else alert('Não foi possível conectar ao Google Agenda. Tente de novo.');
 }
 
 function enterApp(pro){
@@ -2352,6 +2319,7 @@ function enterApp(pro){
   applyPagePermissions();
   renderDashboard();
   if(CU.googleCalendarSync) setTimeout(syncPendingGCalEvents, 1500);
+  setTimeout(_gcalHandleReturn, 1200);
 }
 
 function doLogout(){
@@ -8791,13 +8759,13 @@ if(!checkAutoLogin()){
   <div style="background:var(--bg);border-radius:11px;padding:12px;margin-bottom:14px">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
       <div>
-        <div style="font-size:12.5px;font-weight:700">📅 Google Calendar</div>
+        <div style="font-size:12.5px;font-weight:700">📅 Google Agenda</div>
         <div style="font-size:11px;color:var(--t3)" id="uprof-gcal-status">Não conectado</div>
       </div>
       <button class="btn btn-p btn-sm" id="uprof-gcal-connect" onclick="connectGoogleCalendar()">Conectar</button>
       <button class="btn btn-o btn-sm" id="uprof-gcal-disconnect" style="display:none" onclick="disconnectGoogleCalendar()">Desconectar</button>
     </div>
-    <div style="font-size:10.5px;color:var(--t3);margin-top:6px">⚠️ Recurso experimental: sincroniza por cerca de 1h depois de clicar em Conectar. Passado esse tempo, a renovação automática não é confiável no Chrome — se parar de funcionar, clique em Conectar de novo.</div>
+    <div style="font-size:10.5px;color:var(--t3);margin-top:6px">Ao conectar, o Google pede sua autorização uma única vez (pode aparecer o aviso “app não verificado”: Avançado → Acessar mesmo assim). Depois, cada agendamento seu aparece sozinho na sua agenda do Google, no celular também. No evento vai só o primeiro nome do paciente e o procedimento.</div>
   </div>
   <div style="background:var(--bg);border-radius:11px;padding:12px;margin-bottom:14px">
     <div style="font-size:12.5px;font-weight:700;margin-bottom:8px">🔐 Segurança do acesso</div>
