@@ -2295,13 +2295,14 @@ async function syncPendingGCalEvents(){
 // Volta do Google (?gcal=ok|erro)
 function _gcalHandleReturn(){
   const m=/[?&]gcal=(ok|erro)/.exec(location.search); if(!m||!CU) return;
+  const motivo=(/[?&]motivo=([^&]*)/.exec(location.search)||[])[1];
   history.replaceState(null,'',location.pathname);
   if(m[1]==='ok'){
     D.professionals=D.professionals.map(p=>p.id===CU.id?{...p,googleCalendarSync:true}:p);
     CU.googleCalendarSync=true; save('professionals'); updateGCalUI();
     syncPendingGCalEvents();
     alert('Google Agenda conectado! Seus agendamentos passam a aparecer na sua agenda do Google, no celular também.');
-  } else alert('Não foi possível conectar ao Google Agenda. Tente de novo.');
+  } else { console.warn('[GCal] motivo:',decodeURIComponent(motivo||'')); alert('Não foi possível conectar ao Google Agenda.'+(motivo?'\n\nMotivo: '+decodeURIComponent(motivo):'')); }
 }
 
 function enterApp(pro){
