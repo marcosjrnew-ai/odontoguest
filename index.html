@@ -1079,6 +1079,9 @@ label{font-size:11.5px;font-weight:700;color:var(--t3);display:block;margin-bott
       <textarea class="inp" id="msg-wa-waitlist" rows="6" style="font-size:13px"></textarea>
     </div>
   </div>
+  <div class="row-flex" style="margin-top:22px"><div><div class="s-title" style="font-size:18px">Respostas rápidas do WhatsApp</div><div class="s-sub">Os mesmos atalhos da conta WhatsApp Business. Preenchem nome, dia e hora do paciente e abrem a conversa.</div></div></div>
+  <input class="inp" id="qr-search" placeholder="Buscar atalho ou texto…" oninput="renderQR()" style="margin:8px 0 12px;max-width:420px"/>
+  <div id="qr-list"></div>
 </div>
 
 
@@ -1265,6 +1268,7 @@ label{font-size:11.5px;font-weight:700;color:var(--t3);display:block;margin-bott
     <div style="font-size:12px;font-weight:700;color:var(--P);margin-bottom:8px">📲 Compartilhar com Paciente</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn btn-sm" style="background:#25d366;color:#fff" onclick="shareAptWhatsApp()">📱 WhatsApp</button>
+      <button class="btn btn-sm btn-o" onclick="qrFromApt()">💬 Mensagem rápida</button>
       <button class="btn btn-sm" style="background:#0069c2;color:#fff" onclick="shareAptEmail()">📧 E-mail</button>
     </div>
   </div>
@@ -7105,9 +7109,11 @@ function renderMessages() {
   sv('msg-wa-confirm','waConfirm'); sv('msg-email-confirm','emailConfirm');
   sv('msg-wa-return','waReturn'); sv('msg-email-return','emailReturn');
   sv('msg-wa-waitlist','waWaitlist');
+  renderQR();
 }
 function saveMessages() {
   D.messages = {
+    ...(D.messages||{}),
     waConfirm:    document.getElementById('msg-wa-confirm')?.value||'',
     emailConfirm: document.getElementById('msg-email-confirm')?.value||'',
     waReturn:     document.getElementById('msg-wa-return')?.value||'',
@@ -7122,6 +7128,209 @@ function fillMsg(template, vars) {
   let t = msgs[template] || DEFAULT_MSGS[template] || '';
   Object.entries(vars).forEach(([k,v]) => { t = t.split('{'+k+'}').join(v||''); });
   return t;
+}
+
+const QR_DEFAULT=[
+{
+"k": "/agendar",
+"u": "Quando alguém pergunta como marcar a consulta.",
+"t": "Que bom que você quer cuidar do seu sorriso! 😊 A primeira consulta serve para entender suas necessidades e apresentar as melhores opções para o seu caso.\n\nA Dra Lana atende às segundas, das 08h às 18h, na Rua Hermengarda, 20, sala 501, Méier (em frente ao Leão do Méier).\n\nPara reservar seu horário, nos envie:\n\n• Nome completo\n• Telefone\n• Motivo da consulta (avaliação, limpeza, dor, outro)\n• Qual horário de segunda fica melhor para você\n\nCom seus dados em mãos, confirmamos o horário e te mandamos os detalhes. 🗓️\n\nConheça mais do nosso trabalho: https://beacons.ai/dralanaandrade"
+},
+{
+"k": "/endereco",
+"u": "Quando a pessoa pede o endereço ou como chegar.",
+"t": "📍 Rua Hermengarda, 20 – Sala 501 – Méier, Rio de Janeiro – RJ (CEP 20710-010)\n\nEm frente ao Leão do Méier.\n\nMapa: https://maps.google.com/?q=Rua+Hermengarda+20+Meier+Rio+de+Janeiro\n\nConheça mais do nosso trabalho: https://beacons.ai/dralanaandrade"
+},
+{
+"k": "/preco",
+"u": "Quando a pessoa pergunta quanto custa.",
+"t": "Ótima pergunta! 😊\n\nO valor depende de cada caso: na avaliação a Dra. Lana examina com calma, explica o que for preciso e apresenta um orçamento certinho, sem surpresa.\n\nQuer agendar sua avaliação?\n\nConheça mais do nosso trabalho: https://beacons.ai/dralanaandrade"
+},
+{
+"k": "/pagamento",
+"u": "Quando a pessoa pergunta como pode pagar.",
+"t": "Nosso atendimento é individualizado e particular. 😊\n\nO investimento no seu tratamento é apresentado na consulta de avaliação, de acordo com o seu caso, sem surpresa.\n\nAceitamos dinheiro, cartão de crédito, cartão de débito e Pix.\n\nConheça mais do nosso trabalho: https://beacons.ai/dralanaandrade"
+},
+{
+"k": "/planodesaúde",
+"u": "Quando a pessoa pergunta se atende plano de saúde ou convênio.",
+"t": "Olá, [NOME]! 😊\n\nNo momento atendemos apenas de forma particular, pois assim garantimos horários exclusivos, sem pressa e com um acompanhamento bem próximo em cada etapa do seu cuidado 🦷✨\n\nTe convido a vir fazer uma avaliação conosco! Assim a Dra. Lana avalia o seu sorriso de perto, explica as opções com clareza e apresenta o orçamento do seu caso, sem surpresa. Que tal verificarmos um horário na próxima segunda-feira? 🗓️\n\n✨ Cuidando do seu sorriso com carinho\n📍 R. Hermengarda, 20 – Sala 501 – Méier/RJ\n🔗 https://beacons.ai/dralanaandrade"
+},
+{
+"k": "/diagnósticopronto",
+"u": "Quando a pessoa já chega dizendo o que quer fazer (por exemplo, \"quero colocar uma faceta\") e convém convidá-la para a avaliação.",
+"t": "Olá, [NOME]! 😊✨\n\nCada sorriso tem uma necessidade única e, muitas vezes, o tratamento ideal para resolver o seu caso é diferente do que imaginamos antes de examinar 🦷\n\nPor isso, convidamos você para uma avaliação presencial na nossa agenda de segunda-feira! Assim, a Dra. Lana analisa cada detalhe com atenção e já te apresenta as opções que se adaptem melhor ao seu caso, para cuidar do seu sorriso com segurança 🗓️\n\nQual período fica melhor para você vir: manhã ou tarde?\n\n✨ Cuidando do seu sorriso com carinho\n📍 R. Hermengarda, 20 – Sala 501 – Méier/RJ\n🔗 https://beacons.ai/dralanaandrade"
+},
+{
+"k": "/confirmar",
+"u": "Para confirmar uma consulta marcada. Preencher dia da semana, data e hora.",
+"t": "Olá, [NOME]! 😊\n\nPassando para confirmar sua consulta com a Dra. Lana, [DIA DA SEMANA], dia [DATA], às [HORA].\n\n📍 Rua Hermengarda, 20 – Sala 501 – Méier (em frente ao Leão do Méier)\n\nPode confirmar respondendo SIM? Assim já deixamos seu horário reservado só para você. 🤍\n\nSe precisar remarcar, é só nos avisar com antecedência, e ajustamos juntos."
+},
+{
+"k": "/semhorario",
+"u": "Quando o horário pedido não está disponível. Preencher as duas opções.",
+"t": "Olá, [NOME]! 😊\n\nNesse horário específico não temos disponibilidade, mas queremos encontrar uma alternativa que funcione na sua rotina.\n\nTemos disponíveis: [DIA DA SEMANA], dia [DATA], às [HORA], ou [DIA DA SEMANA], dia [DATA], às [HORA].\n\nQual dessas duas opções fica melhor para você? 🗓️"
+},
+{
+"k": "/faltou",
+"u": "Quando a pessoa faltou à consulta.",
+"t": "Olá, [NOME]! 😊\n\nSentimos a sua falta na consulta e esperamos que esteja tudo bem com você. 🤍\n\nImprevistos acontecem! Se quiser, nos diga um dia e um turno (manhã ou tarde) que fiquem melhores, e vemos com carinho um novo horário para você."
+},
+{
+"k": "/urgencia",
+"u": "Quando a pessoa escreve que está com dor. Não mexer no texto: é a mensagem mais delicada.",
+"t": "Sentimos muito que você esteja com dor. Dor de dente incomoda demais, e queremos cuidar de você com todo o carinho.\n\nEstamos aqui com você. Se for mais fácil, pode nos mandar um áudio contando onde está doendo, desde quando e se há inchaço ou febre. 🤍\n\nVamos verificar com cuidado o primeiro horário possível para te atender e já te retornamos.\n\nEnquanto isso, se você notar inchaço no rosto, febre alta ou dificuldade para respirar ou engolir, sugerimos procurar um pronto-socorro, porque esses sinais pedem atenção rápida.\n\nPode continuar nos escrevendo por aqui, que seguimos junto com você."
+},
+{
+"k": "/remarcarnormal",
+"u": "Quando o paciente avisa que precisa remarcar (primeira vez ou raramente).",
+"t": "Olá, [NOME]! Obrigada por nos avisar. 😊\n\nComo reservamos cada horário pensando exclusivamente em você, fazemos questão de encontrar o próximo com o mesmo cuidado, para que o seu tratamento siga no ritmo certo.\n\nPodemos te encaixar em um destes horários:\n\n🗓️ [DIA DA SEMANA], dia [DATA], às [HORA]\n🗓️ [DIA DA SEMANA], dia [DATA], às [HORA]\n\nQual deles você consegue manter com tranquilidade? Assim já deixamos reservado só para você. 🤍\n\n✨ Cuidando do seu sorriso com carinho\n📍 R. Hermengarda, 20 – Sala 501 – Méier/RJ\n🔗 https://beacons.ai/dralanaandrade"
+},
+{
+"k": "/remarcarreincidentes",
+"u": "Quando o paciente já remarcou várias vezes.",
+"t": "Olá, [NOME]! Obrigada por nos avisar. 😊\n\nSabemos que imprevistos acontecem, e queremos muito que o seu tratamento siga no ritmo certo, porque é a continuidade das consultas que constrói o resultado do seu sorriso.\n\nComo cada horário é reservado exclusivamente para você, quando ele é remarcado muitas vezes fica difícil manter esse cuidado. Por isso, gostaríamos de combinar um horário que você realmente consiga manter.\n\nPodemos te encaixar em um destes:\n\n🗓️ [DIA DA SEMANA], dia [DATA], às [HORA]\n🗓️ [DIA DA SEMANA], dia [DATA], às [HORA]\n\nQual deles cabe melhor na sua rotina? Se for este, já deixamos reservado só para você, combinado? 🤍\n\n✨ Cuidando do seu sorriso com carinho\n📍 R. Hermengarda, 20 – Sala 501 – Méier/RJ\n🔗 https://beacons.ai/dralanaandrade"
+},
+{
+"k": "/lembrete1",
+"u": "1º lembrete, para quem pediu informações e não voltou a responder.",
+"t": "Oi, [NOME]! 😊\n\nPassando só para saber se você ainda tem interesse em agendar sua consulta. Se tiver alguma dúvida, é só nos falar. 🤍\n\nCaso queira agendar, nos diga o melhor dia e o turno (manhã ou tarde) para você, e vemos com carinho o que a nossa agenda permite. 🗓️\n\nConheça mais do nosso trabalho: https://beacons.ai/dralanaandrade"
+},
+{
+"k": "/lembrete2",
+"u": "2º lembrete, a despedida gentil. Usar uma vez só, sem insistir depois.",
+"t": "Olá, [NOME]! 🤍\n\nSabemos que a rotina costuma ser corrida, e cada pessoa tem o seu tempo. Por isso, vamos deixar seu contato guardado por aqui, sem pressa nenhuma.\n\nQuando sentir que é um bom momento, basta nos mandar um \"oi\", e encontramos juntos um horário que caiba na sua rotina. 🗓️\n\nEstaremos por aqui, com todo o carinho. Um abraço! 🤍\n\nConheça mais do nosso trabalho: https://beacons.ai/dralanaandrade"
+},
+{
+"k": "/obrigada",
+"u": "Pós-atendimento, logo depois da consulta.",
+"t": "Olá, [NOME]! Passando para saber se você ficou satisfeito(a) com seu atendimento.\n\nA Dra. Lana teve um prazer imenso em te atender! 🤍\n\nQualquer dúvida sobre os cuidados em casa, é só nos chamar por aqui.\n\nConheça mais do nosso trabalho: https://beacons.ai/dralanaandrade"
+},
+{
+"k": "/opiniao",
+"u": "Fim de tratamento: enviar 2 a 3 dias depois da última consulta. Sem segunda cobrança se a pessoa não responder.",
+"t": "Olá, [NOME]! 🤍\n\nAgora que seu tratamento terminou, ficamos curiosos: se você pudesse resumir essa experiência em uma palavra, qual seria?\n\nPode ser só uma palavra ou um emoji. E se quiser contar mais, vamos adorar ler. 😊\n\nCada resposta nos ajuda a cuidar melhor das próximas pessoas. Antes de compartilharmos qualquer coisa, sempre pedimos a sua autorização.\n\nConheça mais do nosso trabalho: https://beacons.ai/dralanaandrade"
+},
+{
+"k": "/opiniaoemcurso",
+"u": "Paciente em tratamento semanal: enviar uma única vez, depois de 3 ou 4 consultas.",
+"t": "Olá, [NOME]! 🤍\n\nJá faz um tempinho que estamos juntos nesse tratamento, e queremos saber como você está se sentindo com ele até aqui.\n\nSe pudesse resumir em uma palavra, qual seria? Pode ser só uma palavra ou um emoji. 😊\n\nE se houver algo que possamos ajustar para deixar o caminho ainda mais confortável, é só nos contar. Ainda dá tempo de cuidarmos disso juntos.\n\nConheça mais do nosso trabalho: https://beacons.ai/dralanaandrade"
+},
+{
+"k": "/opiniaobom",
+"u": "Segundo passo, quando a pessoa respondeu algo positivo à /opiniao ou à /opiniaoemcurso.",
+"t": "Que alegria ler isso, [NOME]! 🤍\n\nO que mais marcou para você: o atendimento, o resultado, ou outra coisa?"
+},
+{
+"k": "/opiniaoajuste",
+"u": "Segundo passo, quando a resposta foi neutra ou trouxe uma ressalva. Avisar a Dra. Lana na hora.",
+"t": "Obrigada por nos contar, [NOME]. 🤍\n\nO que podemos ajustar para melhorar a sua experiência? Vamos ver com carinho."
+},
+{
+"k": "/valoravaliacao",
+"u": "Quando a pessoa pergunta o valor da consulta/avaliação inicial.",
+"t": "Olá, [NOME]! 😊\n\nO investimento na avaliação inicial com a Dra. Lana é de R$ 150. Nela, a Dra. Lana examina com calma, explica o que for preciso e apresenta as opções para o seu caso, sem surpresa.\n\nE se você iniciar o tratamento no mesmo dia, o valor da avaliação é abatido do tratamento. 🤍\n\nQuer que a gente veja um horário para você?\n\nConheça mais do nosso trabalho: https://beacons.ai/dralanaandrade"
+},
+{
+"k": "/encerrar",
+"u": "Para encerrar com carinho uma conversa em que a pessoa vai decidir depois.",
+"t": "[NOME], que bom ter você por aqui! 🤍\n\nJá deixamos seu contato salvo.\n\nFique à vontade para escolher o melhor momento. Quando quiser agendar, é só nos mandar um \"oi\" e encontramos juntos um horário que caiba na sua rotina.\n\nUm abraço da equipe da Dra. Lana! 😊"
+},
+{
+"k": "/confirmacaoderemarcacao",
+"u": "Confirmar remarcação (o paciente já escolheu o novo horário). Preencher [DIA] e [HORA].",
+"t": "Olá, [NOME]! 🤍\n\nSua consulta com a Dra. Lana foi remarcada para [DIA], às [HORA]. ✨\n\n📍 R. Hermengarda, 20 – Sala 501, Méier\n\nPode confirmar respondendo SIM? Assim deixamos o seu horário reservado só para você. 🤍\n\nSe precisar ajustar, é só nos avisar com antecedência, e nós reorganizamos juntos."
+},
+{
+"k": "/retorno",
+"u": "Lembrete da consulta de retorno (paciente saiu com o próximo horário marcado).",
+"t": "Olá, [NOME]! 🤍\n\nLembrete do seu próximo atendimento ✨\n\nReservamos [DIA], às [HORA], pensando exclusivamente em você, para seguirmos cuidando do seu sorriso no ritmo certo, com a mesma calma e atenção de sempre.\n\n📍 R. Hermengarda, 20 – Sala 501, Méier\n\nPara deixarmos tudo preparado com carinho, pode nos confirmar respondendo SIM? 🤍\n\nSe precisar ajustar, é só nos avisar com antecedência, e encontramos juntos o melhor horário para você."
+},
+{
+"k": "/remarcar",
+"u": "Quando a clínica precisa remarcar.",
+"t": "Olá, [NOME]! 🤍\n\nPrecisamos remarcar a sua consulta com a Dra. Lana e pedimos desculpas pelo imprevisto.\n\nPodemos combinar um novo dia e horário que fique bom para você? É só nos dizer a sua preferência por aqui.\n\nObrigada pela compreensão! 🤍"
+},
+{
+"k": "/primeiraconsulta",
+"u": "Orientação da primeira consulta (o que esperar e o que trazer). Aguarda OK da Lana.",
+"t": "Olá, [NOME]! 🤍\n\nSobre a sua primeira consulta com a Dra. Lana: ela acontece com calma e sem pressa. ✨\n\n1️⃣ Conversa: ela escuta o que você sente e o que espera.\n2️⃣ Exame: ela olha com atenção e explica cada passo.\n3️⃣ Plano: ela mostra as opções para o seu caso, e decidimos juntos, no seu tempo.\n\nTraga um documento com foto e, se tiver, exames ou radiografias antigas. 🤍\n\n📍 R. Hermengarda, 20 – Sala 501, Méier\n\nSe tiver qualquer dúvida antes, é só nos chamar por aqui."
+}
+];
+
+// ─── RESPOSTAS RÁPIDAS (espelho das respostas rápidas do WhatsApp Business) ─────
+// Mesmos atalhos/textos da conta Business da Dra. Lana; aqui dá para preencher com os dados do paciente,
+// copiar e enviar. Edições ficam em D.messages.qr[atalho] (o padrão acima continua como base).
+const _qe=x=>String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function _qrText(k){const o=((D.messages||{}).qr||{})[k];if(o!=null)return o;const d=QR_DEFAULT.find(x=>x.k===k);return d?d.t:'';}
+function _qrFill(text,v){
+  v=v||{};
+  const nome=(v.nome||'').trim().split(/\s+/)[0]||'';
+  const dt=v.date?new Date(v.date+'T00:00:00'):null;
+  const dias=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+  const dsem=dt?dias[dt.getDay()]:'';
+  const data=dt?dt.toLocaleDateString('pt-BR'):'';
+  const dia=dt?dsem+', '+data.slice(0,5):'';
+  return String(text)
+    .split('[NOME]').join(nome).split('[DIA DA SEMANA]').join(dsem)
+    .split('[DATA]').join(data).split('[DIA]').join(dia).split('[HORA]').join(v.time||'');
+}
+function renderQR(){
+  const el=document.getElementById('qr-list');if(!el)return;
+  const q=(document.getElementById('qr-search')?.value||'').toLowerCase();
+  el.innerHTML=QR_DEFAULT.filter(x=>!q||(x.k+' '+x.u+' '+_qrText(x.k)).toLowerCase().includes(q)).map(x=>{
+    const edited=((D.messages||{}).qr||{})[x.k]!=null;
+    return `<div class="card" style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center">
+        <div style="font-weight:800;font-size:14px">${_qe(x.k)}${edited?' <span style="font-size:11px;color:var(--t3);font-weight:600">(editado)</span>':''}</div>
+        <div class="no-print" style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn btn-sm btn-o" onclick="qrCopy('${x.k}')">📋 Copiar</button>
+          <button class="btn btn-sm" style="background:#25d366;color:#fff" onclick="openQRSend('${x.k}')">📱 Enviar a paciente</button>
+          <button class="btn btn-sm btn-o" onclick="qrEdit('${x.k}')">✏️ Editar</button>
+        </div></div>
+      <div style="font-size:11.5px;color:var(--t3);margin:4px 0 8px">${_qe(x.u)}</div>
+      <div id="qr-view-${x.k.slice(1)}" style="font-size:13px;white-space:pre-wrap;line-height:1.5">${_qe(_qrText(x.k))}</div>
+    </div>`;}).join('')||'<div class="card" style="color:var(--t3)">Nenhuma resposta encontrada.</div>';
+}
+function qrCopy(k,text){
+  const t=text!=null?text:_qrText(k);
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>alert('Texto copiado!')).catch(()=>{prompt('Copie o texto:',t);});
+}
+function qrEdit(k){
+  if(!canEdit()){alert('Sem permissão para editar.');return;}
+  const novo=prompt('Editar o texto de '+k+' (vazio = voltar ao padrão):',_qrText(k));
+  if(novo===null)return;
+  D.messages=D.messages||{};D.messages.qr=D.messages.qr||{};
+  if(!novo.trim())delete D.messages.qr[k];else D.messages.qr[k]=novo;
+  save('messages');renderQR();
+}
+let _qrKey='';
+function openQRSend(k,patId,date,time){
+  _qrKey=k;
+  document.getElementById('qr-send-title').textContent=k;
+  const sel=document.getElementById('qr-pat');
+  sel.innerHTML='<option value="">— escolha o paciente —</option>'+[...D.patients].sort((a,b)=>(a.name||'').localeCompare(b.name||'')).map(p=>`<option value="${p.id}">${_qe(p.social||p.name)}${p.phone?'':' (sem WhatsApp)'}</option>`).join('');
+  sel.value=patId||'';
+  document.getElementById('qr-date').value=date||'';
+  document.getElementById('qr-time').value=time||'';
+  qrPreview();om('qr');
+}
+function qrPreview(){
+  const id=+document.getElementById('qr-pat').value;
+  const txt=_qrFill(_qrText(_qrKey),{nome:id?patDisp(id):'',date:document.getElementById('qr-date').value,time:document.getElementById('qr-time').value});
+  document.getElementById('qr-preview').value=txt;
+  document.getElementById('qr-warn').textContent=/\[[A-Z ]+\]/.test(txt)?'Ainda há campos entre colchetes: preencha data/hora ou edite o texto abaixo antes de enviar.':'';
+}
+function qrSend(){
+  const id=+document.getElementById('qr-pat').value;if(!id){alert('Escolha o paciente.');return;}
+  const txt=document.getElementById('qr-preview').value;
+  if(/\[[A-Z ]+\]/.test(txt)&&!confirm('O texto ainda tem campos entre colchetes. Enviar assim mesmo?'))return;
+  const link=wa(getPat(id).phone,txt);
+  if(link)window.open(link,'_blank');else alert('Paciente sem WhatsApp cadastrado.');
+}
+function qrFromApt(){
+  const patId=+document.getElementById('apt-pat').value;
+  openQRSend('/confirmacaoderemarcacao',patId||'',document.getElementById('apt-date').value,document.getElementById('apt-time').value);
 }
 
 // ─── LUCRO/PREJUÍZO POR PERÍODO (Fase D) ────────────────────
@@ -8799,6 +9008,18 @@ if(!checkAutoLogin()){
 <div class="modal" onclick="event.stopPropagation()" style="max-width:500px;padding:10px">
   <img id="m-photo-img" src="" style="width:100%;border-radius:14px;max-height:80vh;object-fit:contain"/>
   <div class="modal-footer"><button class="btn btn-o" onclick="cm('photo')">Fechar</button></div>
+</div></div>
+
+<div class="overlay" id="m-qr" style="display:none" onclick="if(event.target===this)cm('qr')"><div class="modal" onclick="event.stopPropagation()" style="max-width:520px">
+  <div class="modal-title" id="qr-send-title">Resposta rápida</div>
+  <div class="fg"><label>Paciente</label><select class="inp" id="qr-pat" onchange="qrPreview()"></select></div>
+  <div class="g2"><div class="fg"><label>Data (se o texto pedir)</label><input class="inp" type="date" id="qr-date" onchange="qrPreview()"/></div>
+  <div class="fg"><label>Hora</label><input class="inp" type="time" id="qr-time" onchange="qrPreview()"/></div></div>
+  <div class="fg"><label>Mensagem (pode ajustar antes de enviar)</label><textarea class="inp" id="qr-preview" rows="11" style="font-size:13px"></textarea></div>
+  <div id="qr-warn" style="font-size:12px;color:var(--R);margin-bottom:6px"></div>
+  <div class="modal-footer"><button class="btn btn-o" onclick="cm('qr')">Fechar</button>
+  <button class="btn btn-o" onclick="qrCopy('',document.getElementById('qr-preview').value)">📋 Copiar</button>
+  <button class="btn" style="background:#25d366;color:#fff" onclick="qrSend()">📱 Enviar no WhatsApp</button></div>
 </div></div>
 
 <!-- ATTACHMENT VIEWER MODAL -->
