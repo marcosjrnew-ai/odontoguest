@@ -1268,7 +1268,7 @@ label{font-size:11.5px;font-weight:700;color:var(--t3);display:block;margin-bott
     <div style="font-size:12px;font-weight:700;color:var(--P);margin-bottom:8px">📲 Compartilhar com Paciente</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn btn-sm" style="background:#25d366;color:#fff" onclick="shareAptWhatsApp()">📱 WhatsApp</button>
-      <button class="btn btn-sm btn-o" onclick="qrFromApt()">💬 Mensagem rápida</button>
+      <button class="btn btn-sm btn-o" onclick="qrFromApt()">💬 Mensagem</button>
       <button class="btn btn-sm" style="background:#0069c2;color:#fff" onclick="shareAptEmail()">📧 E-mail</button>
     </div>
   </div>
@@ -1466,6 +1466,7 @@ label{font-size:11.5px;font-weight:700;color:var(--t3);display:block;margin-bott
     <button class="btn btn-r btn-sm" id="bud-del" style="display:none" onclick="delBud()">Excluir</button>
     <button class="btn btn-o" onclick="cm('bud')">Cancelar</button>
     <button class="btn btn-g" onclick="printBud()">🖨️</button>
+    <button class="btn btn-o" onclick="openMsg(+document.getElementById('bud-pat').value||'',{kind:'bud'})">💬</button>
     <button class="btn btn-p" onclick="saveBud()">Salvar</button>
   </div>
 </div></div>
@@ -1568,7 +1569,7 @@ label{font-size:11.5px;font-weight:700;color:var(--t3);display:block;margin-bott
   </div>
   <div style="margin-top:12px;padding:10px;background:#f0f7ff;border-radius:10px">
     <div style="font-size:12px;font-weight:700;color:var(--P);margin-bottom:8px">📲 Notificar Paciente</div>
-    <div style="display:flex;gap:8px"><button class="btn btn-sm" style="background:#25d366;color:#fff" onclick="shareRetWhatsApp()">📱 WhatsApp</button>
+    <div style="display:flex;gap:8px"><button class="btn btn-sm" style="background:#25d366;color:#fff" onclick="shareRetWhatsApp()">📱 WhatsApp</button> <button class="btn btn-sm btn-o" onclick="openMsg(+document.getElementById('ret-pat').value||'',{kind:'ret',date:document.getElementById('ret-date').value})">💬 Mensagem</button>
     <button class="btn btn-sm" style="background:#0069c2;color:#fff" onclick="shareRetEmail()">📧 E-mail</button></div>
   </div>
   <div class="modal-footer">
@@ -2758,7 +2759,7 @@ function renderDashConfirmPending(){
         </div>
       </div>
       <div style="display:flex;gap:5px;flex-shrink:0">
-        ${p.phone?`<button class="btn btn-sm btn-wa" onclick="event.stopPropagation();sendAptReminderById(${a.id})" title="Enviar lembrete WhatsApp">📱</button>`:''}
+        ${p.phone?`<button class="btn btn-sm btn-wa" onclick="event.stopPropagation();sendAptReminderById(${a.id})" title="Enviar lembrete WhatsApp">📱</button><button class="btn btn-sm btn-o" onclick="event.stopPropagation();openMsg(${a.patientId},{kind:'apt',date:'${a.date}',time:'${a.time}'})" title="Outras mensagens">💬</button>`:''}
         <button class="btn btn-sm btn-p" onclick="event.stopPropagation();confirmApt(${a.id})" title="Marcar como confirmado">✓</button>
       </div>
     </div>`;
@@ -2823,7 +2824,7 @@ function renderAgendaDay(){
       const p=getPat(a.patientId),pr=getPro(a.professionalId),proc=getProc(a.procedureId);
       const wLink=wa(p.phone);
       return`<div class="apt-card" style="background:${pr.color}22;border:1.5px solid ${pr.color}44;border-left:4px solid ${pr.color}" onclick="openApt(${a.id})">
-        <div style="font-size:12.5px;font-weight:800">${a.time} · ${patDisp(a.patientId)} ${wLink?`<a href="${wLink}" target="_blank" onclick="event.stopPropagation()" style="color:#25d366;text-decoration:none">📲</a>`:''}</div>
+        <div style="font-size:12.5px;font-weight:800">${a.time} · ${patDisp(a.patientId)} ${wLink?`<a href="${wLink}" target="_blank" onclick="event.stopPropagation()" style="color:#25d366;text-decoration:none">📲</a>`:''}${wLink&&canEdit()?` <a href="#" onclick="event.stopPropagation();event.preventDefault();openMsg(${a.patientId},{kind:'${a.status==='noshow'?'noshow':a.status==='completed'?'done':'apt'}',date:'${a.date}',time:'${a.time}'})" title="Mensagem ao paciente" style="text-decoration:none">💬</a>`:''}</div>
         <div style="font-size:11.5px;color:#475569">${proc.name} — ${fmt(a.finalVal||proc.price)}</div>
         <div style="font-size:10.5px;font-weight:700;color:${pr.color}">${pr.dispName?.split(' ').pop()}</div>
       </div>`;
@@ -3165,6 +3166,7 @@ function renderPatients(){
       <td style="white-space:nowrap">
           <button class="btn btn-o btn-sm" onclick="openPat(${p.id})">Ver/Editar</button>
           <button class="btn btn-p btn-sm" style="margin-left:4px" onclick="go('records');setTimeout(()=>renderRecords(${p.id}),200)">Prontuário</button>
+          ${canEdit()&&p.phone?`<button class="btn btn-sm" style="margin-left:4px;background:#25d366;color:#fff" onclick="openMsg(${p.id},{kind:'pat'})">💬 Mensagem</button>`:''}
           <button class="btn btn-o btn-sm" style="margin-left:4px" onclick="openPatientAppts(${p.id})">🗓️ Agendamentos</button>
           ${canEdit()?`<button class="btn btn-o btn-sm" style="margin-left:4px" onclick="go('agenda');openApt(null,${p.id})">📅 Agendar</button>`:''}
       </td>
@@ -3835,6 +3837,7 @@ function renderRecords(forcePatId){
       <div><div style="font-size:20px;font-weight:800">${p.name}</div>${p.social?`<div style="color:var(--P);font-size:13px;font-weight:600">👤 ${p.social}</div>`:''}<div style="font-size:12.5px;color:var(--t3);margin-top:4px">${p.dob?age(p.dob)+' anos · ':''} ${p.bloodType||''} ${p.allergies?'· Alergia: '+p.allergies:''}</div></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         ${p.phone?`<a href="${wa(p.phone)}" target="_blank" style="display:inline-flex;align-items:center;gap:5px;background:#dcfce7;color:#16a34a;border-radius:8px;padding:5px 11px;font-size:12px;font-weight:700;text-decoration:none">📲 WhatsApp</a>`:''}
+        ${canEdit()&&p.phone?`<button class="btn btn-sm" style="background:#25d366;color:#fff" onclick="openMsg(${patId},{kind:'pat'})">💬 Mensagem</button>`:''}
         <button class="btn btn-o btn-sm" onclick="openPatientAppts(${patId})">🗓️ Ver Agendamentos</button>
         ${canEdit()?`<button class="btn btn-o btn-sm" onclick="go('agenda');openApt(null,${patId})">📅 Agendar</button>`:''}
       </div>
@@ -5480,7 +5483,7 @@ function renderWaitlist(){
       <td>${pr?pr.dispName:'Qualquer'}</td>
       <td>${new Date(w.dateFrom+'T00:00:00').toLocaleDateString('pt-BR')} – ${new Date(w.dateTo+'T00:00:00').toLocaleDateString('pt-BR')}</td>
       <td><span class="badge" style="background:${stBadge.bg};color:${stBadge.c}">${stBadge.l}</span></td>
-      <td><button class="btn btn-o btn-sm" onclick="event.stopPropagation();openWait(${w.id})">Editar</button></td>
+      <td><button class="btn btn-o btn-sm" onclick="event.stopPropagation();openWait(${w.id})">Editar</button>${canEdit()&&p.phone?` <button class="btn btn-sm btn-o" onclick="event.stopPropagation();openMsg(${w.patientId},{kind:'wait'})" title="Mensagem">💬</button>`:''}</td>
     </tr>`;
   }).join('')||'<tr><td colspan="5" style="text-align:center;color:var(--t3);padding:20px">Nenhuma entrada na lista de espera.</td></tr>';
 }
@@ -7305,32 +7308,64 @@ function qrEdit(k){
   save('messages');renderQR();
 }
 let _qrKey='';
-function openQRSend(k,patId,date,time){
-  _qrKey=k;
-  document.getElementById('qr-send-title').textContent=k;
+// Atalhos sugeridos por contexto (vínculo de onde o botão 💬 foi aberto)
+const QR_SUGGEST={
+  apt:['/confirmar','/retorno','/confirmacaoderemarcacao','/remarcar'],
+  noshow:['/faltou','/remarcar'],
+  done:['/obrigada','/opiniao','/retorno'],
+  ret:['/retorno','/lembrete1','/lembrete2'],
+  wait:['/confirmar','/agendar','/semhorario'],
+  bud:['/lembrete1','/lembrete2'],
+  novo:['/primeiraconsulta','/agendar','/endereco'],
+  pat:['/retorno','/obrigada','/opiniao','/endereco']
+};
+// Ponto único de entrada: openMsg(pacienteId, {kind,date,time,key})
+function openMsg(patId,ctx){
+  if(!canEdit()){alert('Seu perfil não envia mensagens.');return;}
+  ctx=ctx||{};
+  let kind=ctx.kind||'pat';
+  if(kind==='pat'&&patId&&!D.visits.some(v=>v.patientId===+patId))kind='novo';
+  const sug=QR_SUGGEST[kind]||QR_SUGGEST.pat;
   const sel=document.getElementById('qr-pat');
   sel.innerHTML='<option value="">— escolha o paciente —</option>'+[...D.patients].sort((a,b)=>(a.name||'').localeCompare(b.name||'')).map(p=>`<option value="${p.id}">${_qe(p.social||p.name)}${p.phone?'':' (sem WhatsApp)'}</option>`).join('');
   sel.value=patId||'';
-  document.getElementById('qr-date').value=date||'';
-  document.getElementById('qr-time').value=time||'';
+  document.getElementById('qr-date').value=ctx.date||'';
+  document.getElementById('qr-time').value=ctx.time||'';
+  const ks=document.getElementById('qr-key');
+  ks.innerHTML=QR_DEFAULT.map(x=>`<option value="${x.k}">${x.k}</option>`).join('');
+  _qrKey=ctx.key||sug[0];ks.value=_qrKey;
+  document.getElementById('qr-chips').innerHTML='<span style="font-size:11.5px;color:var(--t3);margin-right:4px">Sugeridas:</span>'+sug.map(k=>`<button type="button" class="btn btn-sm btn-o" onclick="qrPick('${k}')">${k}</button>`).join(' ');
   qrPreview();om('qr');
 }
+function openQRSend(k,patId,date,time){openMsg(patId,{key:k,date,time});}
+function qrPick(k){_qrKey=k;document.getElementById('qr-key').value=k;qrPreview();}
 function qrPreview(){
+  _qrKey=document.getElementById('qr-key').value||_qrKey;
   const id=+document.getElementById('qr-pat').value;
   const txt=_qrFill(_qrText(_qrKey),{nome:id?patDisp(id):'',date:document.getElementById('qr-date').value,time:document.getElementById('qr-time').value});
   document.getElementById('qr-preview').value=txt;
+  document.getElementById('qr-use').textContent=(QR_DEFAULT.find(x=>x.k===_qrKey)||{}).u||'';
   document.getElementById('qr-warn').textContent=/\[[A-Z ]+\]/.test(txt)?'Ainda há campos entre colchetes: preencha data/hora ou edite o texto abaixo antes de enviar.':'';
+  const p=id?D.patients.find(x=>x.id===id):null;
+  const log=((p&&p.msgLog)||[]).slice(-4).reverse();
+  document.getElementById('qr-log').innerHTML=log.length?'<b>Últimos envios a este paciente:</b><br>'+log.map(l=>_qe(new Date(l.ts).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' · '+l.k+' · '+(l.by||''))).join('<br>'):'';
 }
 function qrSend(){
   const id=+document.getElementById('qr-pat').value;if(!id){alert('Escolha o paciente.');return;}
   const txt=document.getElementById('qr-preview').value;
   if(/\[[A-Z ]+\]/.test(txt)&&!confirm('O texto ainda tem campos entre colchetes. Enviar assim mesmo?'))return;
-  const link=wa(getPat(id).phone,txt);
-  if(link)window.open(link,'_blank');else alert('Paciente sem WhatsApp cadastrado.');
+  const p=getPat(id),link=wa(p.phone,txt);
+  if(!link){alert('Paciente sem WhatsApp cadastrado.');return;}
+  // anota na ficha (só registra que a conversa foi aberta; não há como saber se foi enviada)
+  const pp=D.patients.find(x=>x.id===id);
+  if(pp){pp.msgLog=[...(pp.msgLog||[]),{ts:new Date().toISOString(),k:_qrKey,by:(CU&&(CU.dispName||CU.name))||''}].slice(-60);save('patients');}
+  window.open(link,'_blank');qrPreview();
 }
 function qrFromApt(){
   const patId=+document.getElementById('apt-pat').value;
-  openQRSend('/confirmacaoderemarcacao',patId||'',document.getElementById('apt-date').value,document.getElementById('apt-time').value);
+  const date=document.getElementById('apt-date').value,time=document.getElementById('apt-time').value;
+  const a=EID?D.appointments.find(x=>x.id===EID):null;
+  openMsg(patId||'',{kind:a&&a.status==='noshow'?'noshow':a&&a.status==='completed'?'done':'apt',date,time});
 }
 
 // ─── LUCRO/PREJUÍZO POR PERÍODO (Fase D) ────────────────────
@@ -9010,13 +9045,16 @@ if(!checkAutoLogin()){
   <div class="modal-footer"><button class="btn btn-o" onclick="cm('photo')">Fechar</button></div>
 </div></div>
 
-<div class="overlay" id="m-qr" style="display:none" onclick="if(event.target===this)cm('qr')"><div class="modal" onclick="event.stopPropagation()" style="max-width:520px">
-  <div class="modal-title" id="qr-send-title">Resposta rápida</div>
+<div class="overlay" id="m-qr" style="display:none" onclick="if(event.target===this)cm('qr')"><div class="modal" onclick="event.stopPropagation()" style="max-width:540px">
+  <div class="modal-title">💬 Mensagem ao paciente</div>
   <div class="fg"><label>Paciente</label><select class="inp" id="qr-pat" onchange="qrPreview()"></select></div>
+  <div id="qr-chips" style="margin-bottom:8px"></div>
+  <div class="fg"><label>Resposta rápida</label><select class="inp" id="qr-key" onchange="qrPreview()"></select><div id="qr-use" style="font-size:11.5px;color:var(--t3);margin-top:3px"></div></div>
   <div class="g2"><div class="fg"><label>Data (se o texto pedir)</label><input class="inp" type="date" id="qr-date" onchange="qrPreview()"/></div>
   <div class="fg"><label>Hora</label><input class="inp" type="time" id="qr-time" onchange="qrPreview()"/></div></div>
-  <div class="fg"><label>Mensagem (pode ajustar antes de enviar)</label><textarea class="inp" id="qr-preview" rows="11" style="font-size:13px"></textarea></div>
+  <div class="fg"><label>Mensagem (pode ajustar antes de enviar)</label><textarea class="inp" id="qr-preview" rows="10" style="font-size:13px"></textarea></div>
   <div id="qr-warn" style="font-size:12px;color:var(--R);margin-bottom:6px"></div>
+  <div id="qr-log" style="font-size:11.5px;color:var(--t3);margin-bottom:6px"></div>
   <div class="modal-footer"><button class="btn btn-o" onclick="cm('qr')">Fechar</button>
   <button class="btn btn-o" onclick="qrCopy('',document.getElementById('qr-preview').value)">📋 Copiar</button>
   <button class="btn" style="background:#25d366;color:#fff" onclick="qrSend()">📱 Enviar no WhatsApp</button></div>
