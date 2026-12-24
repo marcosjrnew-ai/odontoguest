@@ -1838,6 +1838,7 @@ label{font-size:11.5px;font-weight:700;color:var(--t3);display:block;margin-bott
   <div class="modal-title" id="m-proc-t">Procedimento</div>
   <div style="display:flex;flex-direction:column;gap:10px">
     <div class="g2" style="gap:9px">
+      <div style="grid-column:1/-1"><label>Buscar na tabela CBHPO (opcional)</label><input class="inp" id="proc-cbhpo" list="cbhpo-dl" autocomplete="off" placeholder="Digite o nome ou o código do procedimento" oninput="cbhpoPick(this.value)"/><datalist id="cbhpo-dl"></datalist><div id="proc-cbhpo-info" style="font-size:11px;color:var(--text3,#777);margin-top:3px">Lista oficial de nomes e códigos (CFO/ANS). Escolher um item preenche Nome e Código; o valor continua sendo seu.</div></div>
       <div style="grid-column:1/-1"><label>Nome</label><input class="inp" id="proc-name"/></div>
       <div><label>Código (TUSS ou interno)</label><input class="inp" id="proc-code" placeholder="Ex: 81000012"/></div>
     </div>
@@ -6131,7 +6132,13 @@ function removeCfgLogo(){
 }
 
 // ─── PROCEDURES ADMIN ──────────────────────────────────────
-function openProcModal(id){if(!canAdmin()||!pageEditable('admin'))return;EID=id||null;
+var _CB=null,_CBP=null;
+function _cbLoad(){if(_CB)return Promise.resolve(_CB);return _CBP||(_CBP=fetch('cbhpo-catalogo.json').then(r=>r.json()).then(j=>{_CB=j;return j;}).catch(e=>{_CBP=null;console.warn('cbhpo',e);return null;}));}
+function _cbFill(){_cbLoad().then(j=>{const dl=document.getElementById('cbhpo-dl');if(!j||!dl||dl.children.length)return;dl.innerHTML=j.map(x=>'<option value="'+x[1]+' · '+String(x[2]).replace(/"/g,'&quot;')+'">'+x[0]+'</option>').join('');});}
+function cbhpoPick(v){if(!_CB)return;const i=(v||'').indexOf(' · ');if(i<0)return;const code=v.slice(0,i),it=_CB.find(x=>x[1]===code);if(!it)return;
+  document.getElementById('proc-name').value=it[2];document.getElementById('proc-code').value=it[1];
+  document.getElementById('proc-cbhpo').value='';const inf=document.getElementById('proc-cbhpo-info');if(inf)inf.textContent='Preenchido: '+it[0]+' · código '+it[1]+'. Confira o valor antes de salvar.';}
+function openProcModal(id){if(!canAdmin()||!pageEditable('admin'))return;EID=id||null;_cbFill();
   const p=id?D.procs.find(x=>x.id===id):{};
   document.getElementById('m-proc-t').textContent=id?'Editar Procedimento':'Novo Procedimento';
   const sv=(eid,val)=>{const el=document.getElementById(eid);if(el)el.value=val===undefined?'':val;};
