@@ -70,6 +70,7 @@ window._fbStopSync = stopFirestoreSync;
 
 async function startFirestoreSync(email){
   stopFirestoreSync();
+  window._fbDenied = false;
   try{
     const idxSnap = await getDoc(doc(_fbDb, 'professionalIndex', email));
     if(!idxSnap.exists()){
@@ -89,7 +90,7 @@ async function startFirestoreSync(email){
         window._applyingRemote = true;
         try{ if(window._onFirestoreCollectionUpdate) window._onFirestoreCollectionUpdate(key, arr, cache); }
         finally{ window._applyingRemote = false; }
-      }, err=>console.warn('[Firebase] onSnapshot', key, err.message));
+      }, err=>{ console.warn('[Firebase] onSnapshot', key, err.message); if(err.code==='permission-denied'&&window._onFbDenied) window._onFbDenied(); });
       window._fbUnsubscribers.push(unsub);
     });
     SINGLEDOC_COLS.forEach(key=>{
@@ -98,7 +99,7 @@ async function startFirestoreSync(email){
         window._applyingRemote = true;
         try{ if(window._onFirestoreCollectionUpdate) window._onFirestoreCollectionUpdate(key, data); }
         finally{ window._applyingRemote = false; }
-      }, err=>console.warn('[Firebase] onSnapshot', key, err.message));
+      }, err=>{ console.warn('[Firebase] onSnapshot', key, err.message); if(err.code==='permission-denied'&&window._onFbDenied) window._onFbDenied(); });
       window._fbUnsubscribers.push(unsub);
     });
   }catch(e){
@@ -8753,15 +8754,17 @@ function _isDefSeedRecord(key,rec){
 const FB_RECOVER_MS=30*24*60*60*1000; // só recupera registro criado nos últimos 30 dias (id = data de criação)
 function _fbUnsyncedKey(key){return 'og3_unsynced_'+key;}
 function _fbSemSessao(){return !!(window._fbAuthResolved&&window._fbAuth&&!window._fbAuth.currentUser);}
+// Sessão ativa, mas o banco recusa este e-mail (ex.: e-mail trocado na equipe e o antigo ainda no aparelho).
+window._onFbDenied=function(){window._fbDenied=true;_checkCloudSession();};
 function _checkCloudSession(){
   let aviso=document.getElementById('no-cloud-bar');
-  if(!CU||!_fbSemSessao()){ if(aviso)aviso.remove(); return; }
+  if(!CU||!(_fbSemSessao()||window._fbDenied)){ if(aviso)aviso.remove(); return; }
   FB_ARRAY_KEYS.forEach(k=>{if(k!=='professionals')localStorage.setItem(_fbUnsyncedKey(k),'1');});
   if(aviso)return;
   aviso=document.createElement('div');
   aviso.id='no-cloud-bar';
   aviso.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;background:#b91c1c;color:#fff;border-radius:10px;padding:12px 14px;font-size:14px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 6px 20px rgba(0,0,0,.3)';
-  aviso.innerHTML='<span><b>Sem sincronismo.</b> Este aparelho não está ligado à nuvem: o que for registrado fica só aqui.</span><button type="button" style="flex:none;background:#fff;color:#b91c1c;border:0;border-radius:8px;padding:8px 12px;font-weight:700">Entrar de novo</button>';
+  aviso.innerHTML='<span><b>Sem sincronismo.</b> '+(window._fbDenied?'Este e-mail não tem acesso à nuvem. Faça um backup e avise o administrador.':'Este aparelho não está ligado à nuvem: o que for registrado fica só aqui.')+'</span><button type="button" style="flex:none;background:#fff;color:#b91c1c;border:0;border-radius:8px;padding:8px 12px;font-weight:700">Entrar de novo</button>';
   aviso.querySelector('button').onclick=()=>{aviso.remove();doLogout();};
   document.body.appendChild(aviso);
 }
@@ -8818,7 +8821,7 @@ function fbDocIdFor(key,rec){
 function pushToFirestore(key){
   if(!window._fbActiveClinicId||!window._fbSetDoc){
     window._fbPendingKeys.add(key);
-    if(_fbSemSessao()&&FB_ARRAY_KEYS.includes(key))localStorage.setItem(_fbUnsyncedKey(key),'1');
+    if((_fbSemSessao()||window._fbDenied)&&FB_ARRAY_KEYS.includes(key))localStorage.setItem(_fbUnsyncedKey(key),'1');
     return;
   }
   const clinicId=window._fbActiveClinicId;
