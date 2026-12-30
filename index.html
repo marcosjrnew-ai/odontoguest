@@ -110,8 +110,10 @@ onAuthStateChanged(window._fbAuth, user=>{
   // uid é o e-mail normalizado (custom token minta uid=email, ver google-login.js) —
   // user.email fica sempre null aqui, já que este usuário nunca passou por um
   // provedor "de verdade" (Google/senha) do próprio Firebase Auth.
+  window._fbAuthResolved = true;
   if(user && user.uid) startFirestoreSync(user.uid);
   else stopFirestoreSync();
+  if(window._onFbAuthState) window._onFbAuthState(user);
 });
 
 // ── Escrita (Fase 2, Passo 7) — primitivos usados pela camada de diff do
@@ -2326,6 +2328,7 @@ function enterApp(pro){
   renderDashboard();
   if(CU.googleCalendarSync) setTimeout(syncPendingGCalEvents, 1500);
   setTimeout(_gcalHandleReturn, 1200);
+  setTimeout(_checkCloudSession, 4000);
 }
 
 function doLogout(){
@@ -8743,14 +8746,38 @@ function _isDefSeedRecord(key,rec){
   if(!Array.isArray(seed))return false;
   return seed.some(s=>JSON.stringify(s)===JSON.stringify(rec));
 }
+// ── Aparelho "logado" mas sem sessão na nuvem (30/12/2026) ──
+// O auto-login (og3_session) abre o app sem conferir o Firebase Auth: sem sessão, nada sobe nem
+// desce e não aparecia erro nenhum. Agora o app avisa e marca as coleções como pendentes, pra que
+// o que foi registrado só neste aparelho suba no próximo login em vez de ser sobrescrito.
+const FB_RECOVER_MS=30*24*60*60*1000; // só recupera registro criado nos últimos 30 dias (id = data de criação)
+function _fbUnsyncedKey(key){return 'og3_unsynced_'+key;}
+function _fbSemSessao(){return !!(window._fbAuthResolved&&window._fbAuth&&!window._fbAuth.currentUser);}
+function _checkCloudSession(){
+  let aviso=document.getElementById('no-cloud-bar');
+  if(!CU||!_fbSemSessao()){ if(aviso)aviso.remove(); return; }
+  FB_ARRAY_KEYS.forEach(k=>{if(k!=='professionals')localStorage.setItem(_fbUnsyncedKey(k),'1');});
+  if(aviso)return;
+  aviso=document.createElement('div');
+  aviso.id='no-cloud-bar';
+  aviso.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;background:#b91c1c;color:#fff;border-radius:10px;padding:12px 14px;font-size:14px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 6px 20px rgba(0,0,0,.3)';
+  aviso.innerHTML='<span><b>Sem sincronismo.</b> Este aparelho não está ligado à nuvem: o que for registrado fica só aqui.</span><button type="button" style="flex:none;background:#fff;color:#b91c1c;border:0;border-radius:8px;padding:8px 12px;font-weight:700">Entrar de novo</button>';
+  aviso.querySelector('button').onclick=()=>{aviso.remove();doLogout();};
+  document.body.appendChild(aviso);
+}
+window._onFbAuthState=function(){_checkCloudSession();};
 window._onFirestoreCollectionUpdate=function(key,data,cache){
   const doneBefore=window._fbFirstSync[key]||!!localStorage.getItem(_fbFirstSyncKey(key));
   const isFirst=!doneBefore;
   window._fbFirstSync[key]=true;
   if(isFirst)localStorage.setItem(_fbFirstSyncKey(key),'1');
-  if(isFirst&&Array.isArray(data)&&cache instanceof Map){
+  const unsynced=!!localStorage.getItem(_fbUnsyncedKey(key));
+  localStorage.removeItem(_fbUnsyncedKey(key));
+  if((isFirst||unsynced)&&Array.isArray(data)&&cache instanceof Map){
     const remoteIds=new Set(cache.keys());
-    const localOnly=(D[key]||[]).filter(rec=>!remoteIds.has(fbDocIdFor(key,rec))&&!_isDefSeedRecord(key,rec));
+    const apagados=new Set((LS.get('_auditDeleted')||[]).map(x=>String(x&&x.snapshot&&x.snapshot.id)));
+    const localOnly=(D[key]||[]).filter(rec=>!remoteIds.has(fbDocIdFor(key,rec))&&!_isDefSeedRecord(key,rec)
+      &&(isFirst||(+rec.id>Date.now()-FB_RECOVER_MS&&!apagados.has(String(rec.id)))));
     if(localOnly.length){
       D[key]=[...data,...localOnly];
       window._remoteCache[key]=cache;
@@ -8789,7 +8816,11 @@ function fbDocIdFor(key,rec){
   return key==='professionals' ? String(rec.email||'').toLowerCase().trim() : String(rec.id);
 }
 function pushToFirestore(key){
-  if(!window._fbActiveClinicId||!window._fbSetDoc){ window._fbPendingKeys.add(key); return; }
+  if(!window._fbActiveClinicId||!window._fbSetDoc){
+    window._fbPendingKeys.add(key);
+    if(_fbSemSessao()&&FB_ARRAY_KEYS.includes(key))localStorage.setItem(_fbUnsyncedKey(key),'1');
+    return;
+  }
   const clinicId=window._fbActiveClinicId;
   if(FB_SINGLEDOC_KEYS.includes(key)){
     const data=D[key]||{};
